@@ -1,0 +1,68 @@
+{
+  "updated": "2026-12-02T08:21:00+07:00",
+  "today": "2026-12-02",
+  "goalMinutes": 15,
+  "suggested": { "topic": "Tokyo Travel", "subject": "Checking in at a ryokan", "register": "Formal" },
+  "conversations": [
+    { "id": "c01", "start": "2026-11-19T20:05", "topic": "Free Talk", "subject": "Plans for the weekend", "level": "N5", "register": "Casual", "minutes": 8, "turns": 14,
+      "corrections": [
+        { "kind": "particle", "said": "友達が映画を見ます", "fixed": "友達[ともだち]と映画[えいが]を見[み]ます", "note": "と for “with”; が makes the friend the one watching." },
+        { "kind": "particle", "said": "駅を行きます", "fixed": "駅[えき]に行[い]きます", "note": "Places you go to take に or へ." },
+        { "kind": "verb", "said": "行くました", "fixed": "行[い]きました", "note": "ます attaches to the stem: 行く → 行き." }
+      ] },
+    { "id": "c02", "start": "2026-11-21T19:40", "topic": "Daily Life", "subject": "Cooking dinner", "level": "N5", "register": "Casual", "minutes": 11, "turns": 19,
+      "corrections": [
+        { "kind": "particle", "said": "台所で料理が作る", "fixed": "台所[だいどころ]で料理[りょうり]を作[つく]る", "note": "The thing you make takes を." },
+        { "kind": "particle", "said": "肉が好きじゃないです", "fixed": "肉[にく]は好[す]きじゃないです", "note": "は sets up a contrast in negatives." },
+        { "kind": "word", "said": "おいしいの料理", "fixed": "おいしい料理[りょうり]", "note": "い-adjectives join a noun directly, no の." },
+        { "kind": "pitch", "said": "あめ (rain) as 飴", "fixed": "雨[あめ] あ↘め", "note": "Rain falls after あ; candy stays flat." }
+      ] },
+    { "id": "c03", "start": "2026-11-22T10:15", "topic": "Anime & Gaming", "subject": "This season’s anime", "level": "N4", "register": "Casual", "minutes": 14, "turns": 26,
+      "corrections": [
+        { "kind": "verb", "said": "見るたことがある", "fixed": "見[み]たことがある", "note": "Past form first: 見る → 見た." },
+        { "kind": "verb", "said": "面白いだった", "fixed": "面白[おもしろ]かった", "note": "Past of an い-adjective: 面白い → 面白かった." },
+        { "kind": "word", "said": "とても好き大好き", "fixed": "大好[だいす]き", "note": "大好き already means “love”." }
+      ] },
+    { "id": "c04", "start": "2026-11-24T21:00", "topic": "Tokyo Travel", "subject": "Buying a Suica card", "level": "N4", "register": "Formal", "minutes": 9, "turns": 15,
+      "corrections": [
+        { "kind": "particle", "said": "二千円でチャージしたいです", "fixed": "二千円[にせんえん]チャージしたいです", "note": "The amount needs no particle; で reads as “using 2,000 yen”." },
+        { "kind": "pitch", "said": "かみ (paper) as 神", "fixed": "紙[かみ] か↗み", "note": "Paper rises; god falls after か." },
+        { "kind": "pitch", "said": "はし (chopsticks) as 橋", "fixed": "箸[はし] は↘し", "note": "Chopsticks fall after は; bridge rises." }
+      ] },
+    { "id": "c05", "start": "2026-11-25T07:50", "topic": "Work & Meetings", "subject": "Introducing yourself", "level": "N4", "register": "Formal", "minutes": 12, "turns": 20,
+      "corrections": [
+        { "kind": "verb", "said": "エンジニアをしるます", "fixed": "エンジニアをしています", "note": "Ongoing work uses ている: しています." },
+        { "kind": "verb", "said": "よろしくお願いする", "fixed": "よろしくお願[ねが]いします", "note": "Keep ます in a formal greeting." },
+        { "kind": "particle", "said": "東京で住んでいます", "fixed": "東京[とうきょう]に住[す]んでいます", "note": "住む takes に, not で." },
+        { "kind": "word", "said": "仕事は楽しいです、たぶん", "fixed": "仕事[しごと]は楽[たの]しいと思[おも]います", "note": "と思います softens an opinion." }
+      ] },
+    { "id": "c06", "start": "2026-11-27T20:30", "topic": "Tech & Code", "subject": "Explaining a bug", "level": "N4", "register": "Formal", "minutes": 10, "turns": 17,
+      "corrections": [
+        { "kind": "word", "said": "バグが起きるしました", "fixed": "バグが出[で]ました", "note": "Bugs 出る (show up) in everyday speech." },
+        { "kind": "verb", "said": "直すしました", "fixed": "直[なお]しました", "note": "直す → 直します → 直しました." }
+      ] },
+    { "id": "c07", "start": "2026-11-28T11:05", "topic": "Tokyo Travel", "subject": "Asking the way to Asakusa", "level": "N4", "register": "Formal", "minutes": 13, "turns": 23,
+      "corrections": [
+        { "kind": "particle", "said": "浅草が行きたいです", "fixed": "浅草[あさくさ]に行[い]きたいです", "note": "Destinations take に." },
+        { "kind": "particle", "said": "どこが駅ですか", "fixed": "駅[えき]はどこですか", "note": "Put the thing you ask about first, with は." },
+        { "kind": "pitch", "said": "はし (bridge) as 箸", "fixed": "橋[はし] は↗し", "note": "Bridge rises on し." }
+      ] },
+    { "id": "c08", "start": "2026-11-30T18:20", "topic": "Daily Life", "subject": "Going to the dentist", "level": "N4", "register": "Formal", "minutes": 7, "turns": 12,
+      "corrections": [
+        { "kind": "verb", "said": "歯が痛いでした", "fixed": "歯[は]が痛[いた]かったです", "note": "い-adjective past: 痛い → 痛かったです." },
+        { "kind": "pitch", "said": "はが (tooth) said like 葉が", "fixed": "歯[は]が は↘が", "note": "Tooth falls after は; leaf stays level." }
+      ] },
+    { "id": "c09", "start": "2026-12-01T21:10", "topic": "Free Talk", "subject": "What I did on Sunday", "level": "N4", "register": "Casual", "minutes": 15, "turns": 27,
+      "corrections": [
+        { "kind": "particle", "said": "日曜日が公園に行った", "fixed": "日曜日[にちようび]は公園[こうえん]に行[い]った", "note": "は marks Sunday as the topic; が makes Sunday the one who went." },
+        { "kind": "particle", "said": "犬は走るのが見た", "fixed": "犬[いぬ]が走[はし]るのを見[み]た", "note": "Inside a clause the doer takes が; what you saw takes を." },
+        { "kind": "verb", "said": "映画を見るました", "fixed": "映画[えいが]を見[み]ました", "note": "Drop る before ます: 見る → 見ます." },
+        { "kind": "word", "said": "すごく楽しいでした", "fixed": "すごく楽[たの]しかった", "note": "Casual past of 楽しい is 楽しかった." },
+        { "kind": "pitch", "said": "にほん with a flat ほ", "fixed": "日本[にほん] に↗ほ↘ん", "note": "Rise on ほ, fall before ん." }
+      ] },
+    { "id": "c10", "start": "2026-12-02T08:12", "topic": "Daily Life", "subject": "Morning routine", "level": "N4", "register": "Formal", "minutes": 9, "turns": 16,
+      "corrections": [
+        { "kind": "particle", "said": "朝ごはんが食べました", "fixed": "朝[あさ]ごはんを食[た]べました", "note": "What you eat takes を." }
+      ] }
+  ]
+}
