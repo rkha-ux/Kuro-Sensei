@@ -1,9 +1,30 @@
 @import "tailwindcss";
 
+/* Kuro tutor — app style "true-black-flat", shell "No sidebar" (taste-skill draw.mjs --app, kind creator, screen
+   detail, seed 1875806386). Face: Kuro's latest line leads at 24px with bronze furigana. Brand kept from the
+   landing page: ground #111, panels #1c1c1c, ink #f2f2f2, bronze #a08672 as the one data hue, Geist (mono only for literal code).
+   The move: elevation by lightness alone (ground #111, panel #1c1c1c, nested #2a2a2a), no borders or shadows on
+   panels, the active item marked by brightness, the primary an inverted white pill. Colour only on data: the orb,
+   the furigana, the speaking state. */
 @theme inline {
-  --font-sans: var(--font-sans), var(--font-jp), system-ui, sans-serif;
+  --font-sans: var(--font-geist), var(--font-jp), system-ui, sans-serif;
   --font-jp: var(--font-jp), "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace; /* taste-skill-ignore: literal code only (env var names) */
+
+  --color-ground: #111111;
+  --color-surface: #1c1c1c;
+  --color-raised: #2a2a2a;
+  --color-line: #262626;
+  --color-control: #4a4a4a;
+  --color-ink: #f2f2f2;
+  --color-muted: #b4b4b4;
+  --color-faint: #949494;
+  --color-accent: #a08672;
+  --color-positive: #3fc07a;
+  --color-negative: #e5566f;
+  --color-negative-bg: #2c1a20;
+  --color-warn: #e5a93b;
+  --color-warn-bg: #2b2414;
 }
 
 :root {
@@ -12,11 +33,17 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: #090b0e;
-  color: #eceae4;
+  background-color: #111111;
+  color: #f2f2f2;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Crisp Furigana ruby rendering */
+:focus-visible {
+  outline: 2px solid #f2f2f2;
+  outline-offset: 2px;
+}
+
+/* Furigana: readings in the brand bronze */
 ruby {
   ruby-position: over;
   ruby-align: center;
@@ -26,13 +53,12 @@ rt {
   font-family: var(--font-jp);
   font-size: 0.56em;
   line-height: 1.1;
-  color: #7dd3c7;
+  color: #a08672;
   font-weight: 500;
   letter-spacing: 0.02em;
   user-select: none;
 }
 
-/* Subtle cyber-zen scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,15 +69,23 @@ rt {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e2633;
+  background: #2a2a2a;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2f3b4f;
+  background: #4a4a4a;
 }
 
-/* Range input styling */
 input[type="range"] {
-  accent-color: #2dd4bf;
+  accent-color: #f2f2f2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
 }

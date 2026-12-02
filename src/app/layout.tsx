@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import {
-  Plus_Jakarta_Sans,
-  Noto_Sans_JP,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google"; // taste-skill-ignore: mono for literal code only
 import "./globals.css";
 
-const sans = Plus_Jakarta_Sans({
+// Same faces as the landing page: Geist for text, Noto Sans JP for Japanese, a monospace for literal code only.
+const sans = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -19,9 +16,9 @@ const jp = Noto_Sans_JP({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = Geist_Mono({ // taste-skill-ignore: literal code only (env var names in the demo notice)
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -29,6 +26,7 @@ export const metadata: Metadata = {
   title: "KURO · Japanese conversation tutor",
   description:
     "Practice spoken Japanese at your JLPT level. Kuro talks back, shows furigana, and explains your grammar and pronunciation mistakes in English.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({
@@ -44,7 +42,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#090B0E] text-[#ECEAE4] antialiased selection:bg-[#2DD4BF]/25 selection:text-[#2DD4BF]"
+        className="min-h-screen bg-ground text-ink antialiased selection:bg-accent/30 selection:text-ink"
       >
         {children}
       </body>

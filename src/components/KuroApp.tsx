@@ -13,8 +13,9 @@ import {
   Square,
   AudioLines,
   AlertCircle,
+  RotateCcw,
 } from "lucide-react";
-import { DEFAULT_SETTINGS, TOPIC_SCENARIOS } from "@/lib/presets";
+import { DEFAULT_SETTINGS, TOPIC_SCENARIOS, VOICE_PRESETS } from "@/lib/presets";
 import type {
   HealthStatus,
   TutorApiResponse,
@@ -27,7 +28,8 @@ import { useVoiceInput, type VoiceSubmission } from "@/hooks/useVoiceInput";
 import { JarvisOrb, type OrbState } from "./JarvisOrb";
 import { FuriganaText } from "./FuriganaText";
 import { CorrectionCard } from "./CorrectionCard";
-import { ControlSidebar, MobileControlsTrigger } from "./ControlSidebar";
+import { ControlSidebar, SettingsButton } from "./ControlSidebar";
+import { KuroMark } from "./KuroMark";
 
 function createGreetingMessage(
   topicId: string,
@@ -82,6 +84,16 @@ export function KuroApp() {
       })
       .catch(() => {});
   }, []);
+
+  // Escape closes the settings sheet
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sidebarOpen]);
 
   // Auto-scroll transcript
   useEffect(() => {
@@ -313,9 +325,76 @@ export function KuroApp() {
               ? "Tap the orb or hold Space to record"
               : "Hold the mic button or Space to talk";
 
+  /* toggles in the top bar: on = one step lighter and ink, off = faint; no accent on chrome */
+  const toggleClass = (on: boolean) =>
+    `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+      on ? "bg-raised text-ink" : "text-faint hover:text-ink"
+    }`;
+
+  const activePreset = VOICE_PRESETS[settings.voicePreset];
+  /* One centred column for the bar and the page (sheet: "No sidebar", 1088-1208px). At 1440 the column is
+     1120px with 160px each side; the bar's mark and its right cluster sit on the column's two edges. */
+  const COLUMN = "mx-auto w-full max-w-[1168px] px-4 sm:px-6";
+
   return (
-    <div className="flex h-screen overflow-hidden bg-[#090B0E] text-[#ECEAE4]">
-      {/* Left Control Rail */}
+    <div className="flex h-dvh flex-col overflow-hidden bg-ground text-ink">
+      {/* Top bar: the product on the column's left edge, reading aids and settings on its right edge */}
+      <header className="shrink-0">
+        <div className={`${COLUMN} flex h-12 items-center justify-between gap-3`}>
+          <a href="/" className="flex items-center gap-2.5" aria-label="Kuro home">
+            <KuroMark />
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Kuro</span>
+          </a>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-surface p-1">
+              <button
+                type="button"
+                aria-pressed={settings.showFurigana}
+                onClick={() =>
+                  handleUpdateSettings({ showFurigana: !settings.showFurigana })
+                }
+                className={`${toggleClass(settings.showFurigana)} font-jp`}
+                title="Show readings above kanji"
+              >
+                ふりがな
+              </button>
+              <button
+                type="button"
+                aria-pressed={settings.showRomaji}
+                onClick={() =>
+                  handleUpdateSettings({ showRomaji: !settings.showRomaji })
+                }
+                className={toggleClass(settings.showRomaji)}
+                title="Show romaji"
+              >
+                Romaji
+              </button>
+              <button
+                type="button"
+                aria-pressed={settings.autoSpeak}
+                aria-label="Read replies aloud"
+                onClick={() => {
+                  if (settings.autoSpeak) voiceOut.stop();
+                  handleUpdateSettings({ autoSpeak: !settings.autoSpeak });
+                }}
+                className={toggleClass(settings.autoSpeak)}
+                title="Read replies aloud"
+              >
+                {settings.autoSpeak ? (
+                  <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" strokeWidth={1.5} />
+                )}
+                <span className="hidden sm:inline">Voice</span>
+              </button>
+            </div>
+            <SettingsButton open={sidebarOpen} onClick={() => setSidebarOpen(true)} />
+          </div>
+        </div>
+      </header>
+
+      {/* Settings sheet */}
       <ControlSidebar
         settings={settings}
         health={health}
@@ -323,401 +402,339 @@ export function KuroApp() {
         onClose={() => setSidebarOpen(false)}
         onUpdate={handleUpdateSettings}
         onSelectTopic={handleSelectTopic}
-        onResetConversation={handleResetConversation}
       />
 
-      {/* Main Stage */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top HUD Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2230] bg-[#0C0F14]/90 px-4 py-2.5 backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <MobileControlsTrigger onClick={() => setSidebarOpen(true)} />
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2533] bg-[#11151E] px-2.5 py-1 text-xs font-medium text-[#CBD5E1]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
+      {/* Demo mode notice (shown only if GEMINI_API_KEY is not configured) */}
+      {health && !health.gemini && (
+        <div className="shrink-0 bg-warn-bg text-[13px] text-warn">
+          <p className={`${COLUMN} py-2`}>
+            <strong className="font-medium">Demo mode.</strong> Add{" "}
+            <code className="font-mono text-xs">GEMINI_API_KEY</code> to{" "}
+            <code className="font-mono text-xs">.env.local</code> to get real
+            replies from Gemini.
+          </p>
+        </div>
+      )}
+
+      {/* Title row and the voice panel */}
+      <div className={`${COLUMN} shrink-0 pt-5`}>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-semibold tracking-[-0.02em] text-ink">
               {settings.customTopic.trim() || activeTopic.title}
-            </span>
-            <span className="hidden sm:inline-flex rounded-md border border-[#EAB308]/25 bg-[#EAB308]/10 px-2 py-1 font-mono text-[11px] font-semibold text-[#FDE047]">
-              JLPT {settings.jlptLevel}
-            </span>
-            <span className="hidden sm:inline-flex rounded-md border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 px-2 py-1 font-jp text-[11px] text-[#7DD3C7]">
-              {settings.register === "casual" ? "タメ口 Casual" : "敬語 Formal"}
-            </span>
+            </h1>
+            <p className="mt-1 truncate text-sm text-muted">
+              {settings.jlptLevel} ·{" "}
+              <span className="font-jp">
+                {settings.register === "casual" ? "タメ口" : "敬語"}
+              </span>{" "}
+              {settings.register === "casual" ? "Casual" : "Formal"} · {activePreset.name}
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={handleResetConversation}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-control px-4 text-sm font-medium text-ink transition-[background-color,transform] hover:bg-surface active:translate-y-px sm:h-9"
+          >
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span className="hidden sm:inline">New conversation</span>
+            <span className="sr-only sm:hidden">New conversation</span>
+          </button>
+        </div>
 
-          {/* Learning Aid Toggles */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                handleUpdateSettings({ showFurigana: !settings.showFurigana })
-              }
-              className={`rounded-md border px-2.5 py-1 font-jp text-xs font-medium transition-colors ${
-                settings.showFurigana
-                  ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                  : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
-              }`}
-              title="Show readings above kanji"
-            >
-              ふりがな
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                handleUpdateSettings({ showRomaji: !settings.showRomaji })
-              }
-              className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-                settings.showRomaji
-                  ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                  : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
-              }`}
-              title="Show romaji"
-            >
-              Romaji
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (settings.autoSpeak) voiceOut.stop();
-                handleUpdateSettings({ autoSpeak: !settings.autoSpeak });
-              }}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                settings.autoSpeak
-                  ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                  : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
-              }`}
-              title="Read replies aloud"
-            >
-              {settings.autoSpeak ? (
-                <Volume2 className="h-3.5 w-3.5" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5" />
-              )}
-              <span className="hidden sm:inline">Voice</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Demo Mode Banner (shown only if GEMINI_API_KEY is not configured) */}
-        {health && !health.gemini && (
-          <div className="flex items-center justify-between gap-2 border-b border-[#EAB308]/25 bg-[#EAB308]/[0.07] px-4 py-1.5 text-xs text-[#FDE047]">
-            <span>
-              <strong>Demo mode.</strong> Add{" "}
-              <code className="rounded bg-black/30 px-1 py-0.5 font-mono text-[11px]">
-                GEMINI_API_KEY
-              </code>{" "}
-              to <code className="font-mono text-[11px]">.env.local</code> to
-              get real replies from Gemini.
-            </span>
-          </div>
-        )}
-
-        {/* Jarvis Orb Centerpiece */}
-        <section className="relative flex flex-col items-center justify-center border-b border-[#161C28] bg-[radial-gradient(ellipse_at_center,rgba(45,212,191,0.06)_0%,rgba(9,11,14,0)_70%)] px-4 py-4">
+        {/* Voice panel: the orb, what it is doing, and the one main control */}
+        <section
+          aria-label="Voice"
+          className="flex flex-col items-center gap-3 rounded-[20px] bg-surface px-4 py-4 sm:flex-row sm:gap-6 sm:px-6"
+        >
           <JarvisOrb
             state={orbState}
             mood={currentMood}
             getInputLevel={voiceIn.getInputLevel}
             getOutputLevel={voiceOut.getOutputLevel}
             onClick={handleOrbClick}
-            size={184}
+            size={120}
           />
 
-          {/* Live Status & Interim Speech */}
-          <div className="mt-2 flex flex-col items-center text-center">
-            <div className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-[#94A3B8]">
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center sm:items-start sm:text-left">
+            <p className="flex items-center gap-2 text-sm text-muted" aria-live="polite">
               <span
-                className={`h-2 w-2 rounded-full ${
+                className={`h-2 w-2 shrink-0 rounded-full ${
                   orbState === "listening"
-                    ? "bg-[#F97316] animate-pulse"
+                    ? "bg-ink"
                     : orbState === "speaking"
-                      ? "bg-[#2DD4BF] animate-pulse"
+                      ? "bg-accent"
                       : orbState === "thinking"
-                        ? "bg-[#EAB308] animate-pulse"
-                        : "bg-[#475569]"
+                        ? "bg-faint"
+                        : "bg-control"
                 }`}
               />
               {statusText}
-            </div>
+            </p>
 
             {voiceIn.interimTranscript && (
-              <div className="mt-2 max-w-xl rounded-lg border border-[#F97316]/30 bg-[#14171F] px-3.5 py-1.5 font-jp text-sm text-[#FDBA74]">
+              <p className="max-w-xl rounded-2xl bg-raised px-4 py-2 font-jp text-[15px] text-ink">
                 {voiceIn.interimTranscript}
-              </div>
+              </p>
             )}
 
-            {/* Quick Voice Action Controls */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              {settings.inputMode === "jarvis" ? (
-                <button
-                  type="button"
-                  onClick={voiceIn.toggleJarvis}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
-                    voiceIn.jarvisArmed
-                      ? "border border-[#F97316]/50 bg-[#F97316]/20 text-[#FDBA74] shadow-[0_0_20px_rgba(249,115,22,0.18)]"
-                      : "border border-[#2DD4BF]/40 bg-[#112224] text-[#2DD4BF] hover:bg-[#162E31]"
-                  }`}
-                >
-                  <Radio className="h-3.5 w-3.5" />
-                  {voiceIn.jarvisArmed
-                    ? "Stop hands-free"
-                    : "Start hands-free"}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onMouseDown={() => {
-                    voiceOut.stop();
-                    voiceIn.startManualCapture();
-                  }}
-                  onMouseUp={() => voiceIn.stopManualCapture()}
-                  onMouseLeave={() => {
-                    if (voiceIn.isListening) voiceIn.stopManualCapture();
-                  }}
-                  onTouchStart={(e) => {
-                    e.preventDefault();
-                    voiceOut.stop();
-                    voiceIn.startManualCapture();
-                  }}
-                  onTouchEnd={(e) => {
-                    e.preventDefault();
-                    voiceIn.stopManualCapture();
-                  }}
-                  className={`inline-flex select-none items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
-                    voiceIn.isListening
-                      ? "border border-[#F97316]/60 bg-[#F97316]/25 text-[#FDBA74]"
-                      : "border border-[#2DD4BF]/40 bg-[#112224] text-[#2DD4BF] hover:bg-[#162E31]"
-                  }`}
-                >
-                  {settings.inputMode === "audio" ? (
-                    <AudioLines className="h-3.5 w-3.5" />
-                  ) : voiceIn.isListening ? (
-                    <Mic className="h-3.5 w-3.5" />
-                  ) : (
-                    <MicOff className="h-3.5 w-3.5" />
-                  )}
-                  {voiceIn.isListening
-                    ? "Release to send"
-                    : settings.inputMode === "audio"
-                      ? "Hold to record"
-                      : "Hold to talk (Space)"}
-                </button>
-              )}
-
-              {voiceOut.isSpeaking && (
-                <button
-                  type="button"
-                  onClick={voiceOut.stop}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#2C3648] bg-[#131822] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:border-[#F97316]/50 hover:text-[#FDBA74]"
-                >
-                  <Square className="h-3 w-3 fill-current" />
-                  Interrupt
-                </button>
-              )}
-            </div>
-
             {(voiceIn.error || apiError) && (
-              <div className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-300">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <p className="inline-flex items-center gap-2 rounded-full bg-negative-bg px-3 py-1.5 text-[13px] text-negative">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
                 <span>{voiceIn.error || apiError}</span>
-              </div>
+              </p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
+            {voiceOut.isSpeaking && (
+              <button
+                type="button"
+                onClick={voiceOut.stop}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-control px-4 text-sm font-medium text-ink transition-colors hover:bg-raised active:translate-y-px"
+              >
+                <Square className="h-3 w-3 fill-current" />
+                Interrupt
+              </button>
+            )}
+
+            {settings.inputMode === "jarvis" ? (
+              <button
+                type="button"
+                onClick={voiceIn.toggleJarvis}
+                className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,transform] active:translate-y-px ${
+                  voiceIn.jarvisArmed
+                    ? "bg-raised text-ink hover:bg-control"
+                    : "bg-ink text-ground hover:bg-white"
+                }`}
+              >
+                {voiceIn.jarvisArmed ? (
+                  <span className="h-2 w-2 rounded-full bg-ink" />
+                ) : (
+                  <Radio className="h-4 w-4" strokeWidth={1.5} />
+                )}
+                {voiceIn.jarvisArmed ? "Stop hands-free" : "Start hands-free"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onMouseDown={() => {
+                  voiceOut.stop();
+                  voiceIn.startManualCapture();
+                }}
+                onMouseUp={() => voiceIn.stopManualCapture()}
+                onMouseLeave={() => {
+                  if (voiceIn.isListening) voiceIn.stopManualCapture();
+                }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  voiceOut.stop();
+                  voiceIn.startManualCapture();
+                }}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  voiceIn.stopManualCapture();
+                }}
+                className={`inline-flex h-10 select-none items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,transform] active:translate-y-px ${
+                  voiceIn.isListening
+                    ? "bg-raised text-ink"
+                    : "bg-ink text-ground hover:bg-white"
+                }`}
+              >
+                {settings.inputMode === "audio" ? (
+                  <AudioLines className="h-4 w-4" strokeWidth={1.5} />
+                ) : voiceIn.isListening ? (
+                  <Mic className="h-4 w-4" strokeWidth={1.5} />
+                ) : (
+                  <MicOff className="h-4 w-4" strokeWidth={1.5} />
+                )}
+                {voiceIn.isListening
+                  ? "Release to send"
+                  : settings.inputMode === "audio"
+                    ? "Hold to record"
+                    : "Hold to talk (Space)"}
+              </button>
             )}
           </div>
         </section>
+      </div>
 
-        {/* Live Chat & Furigana Transcript */}
-        <main className="flex-1 overflow-y-auto px-4 py-5">
-          <div className="mx-auto max-w-3xl space-y-5">
-            {messages.map((msg) => {
-              const isUser = msg.role === "user";
-              const showEn = Boolean(revealedTranslations[msg.id]);
+      {/* Conversation: Kuro's latest line leads, set large; earlier turns step down */}
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        <div className={`${COLUMN} space-y-5 py-6`}>
+          {messages.map((msg) => {
+            const isUser = msg.role === "user";
+            const showEn = Boolean(revealedTranslations[msg.id]);
+            const isLatest = msg.id === latestAssistant?.id;
 
-              if (isUser) {
-                return (
-                  <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[82%] rounded-2xl rounded-tr-sm border border-[#243044] bg-[#131924] px-4 py-2.5 text-sm text-[#ECEAE4]">
-                      <div className="font-jp leading-relaxed">
-                        {msg.plainText}
-                      </div>
-                      {msg.inputAudioUsed && (
-                        <div className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#2DD4BF]/80">
-                          <AudioLines className="h-3 w-3" />
-                          Checked from your audio
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-
+            if (isUser) {
               return (
-                <div key={msg.id} className="space-y-2">
-                  {/* Pronunciation & Grammar Correction Card */}
-                  {msg.correction && (
-                    <CorrectionCard
-                      correction={msg.correction}
-                      showFurigana={settings.showFurigana}
-                      jlptLevel={settings.jlptLevel}
-                      register={settings.register}
-                      onPlayPhrase={(phrase, spd) =>
-                        voiceOut.speakSingle(phrase, "ja", spd)
-                      }
-                    />
-                  )}
-
-                  {/* Kuro's Japanese Message */}
-                  <div className="rounded-2xl rounded-tl-sm border border-[#1E2635] bg-[#10141C] px-4 py-3.5">
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#2DD4BF]">
-                          KURO // 黒
-                        </span>
-                        {msg.isDemo && (
-                          <span className="rounded bg-[#EAB308]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#FDE047]">
-                            DEMO
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            voiceOut.speakSingle(msg.plainText, "ja")
-                          }
-                          className="rounded-md p-1.5 text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#2DD4BF] transition-colors"
-                          title="Play again"
-                        >
-                          <Volume2 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            voiceOut.speakSingle(msg.plainText, "ja", 0.75)
-                          }
-                          className="rounded-md p-1.5 text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#2DD4BF] transition-colors"
-                          title="Play slowly (0.75x)"
-                        >
-                          <Gauge className="h-3.5 w-3.5" />
-                        </button>
-                        {msg.englishTranslation && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRevealedTranslations((prev) => ({
-                                ...prev,
-                                [msg.id]: !prev[msg.id],
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
-                              showEn
-                                ? "bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                                : "text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#CBD5E1]"
-                            }`}
-                            title="Show English translation"
-                          >
-                            <Languages className="h-3.5 w-3.5" />
-                            {showEn ? "Hide English" : "Translate"}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Furigana-annotated Japanese */}
-                    <div className="text-[16px] text-[#ECEAE4]">
-                      <FuriganaText
-                        segments={msg.segments}
-                        fallbackText={msg.plainText}
-                        showFurigana={settings.showFurigana}
-                      />
-                    </div>
-
-                    {/* Optional Romaji */}
-                    {settings.showRomaji && msg.romaji && (
-                      <div className="mt-1.5 font-mono text-xs text-[#7DD3C7]/80">
-                        {msg.romaji}
-                      </div>
-                    )}
-
-                    {/* Optional English Translation Reveal */}
-                    {showEn && msg.englishTranslation && (
-                      <div className="mt-2.5 border-t border-[#1C2433] pt-2 text-[13px] text-[#A8B3C5]">
-                        {msg.englishTranslation}
-                      </div>
+                <div key={msg.id} className="flex justify-end">
+                  <div className="max-w-[min(82%,680px)] rounded-[20px] rounded-tr-md bg-raised px-4 py-3 text-[15px] text-ink">
+                    <p className="font-jp leading-relaxed">{msg.plainText}</p>
+                    {msg.inputAudioUsed && (
+                      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-faint">
+                        <AudioLines className="h-3 w-3" strokeWidth={1.5} />
+                        Checked from your audio
+                      </p>
                     )}
                   </div>
-
-                  {/* Suggested Replies (only on the latest assistant message) */}
-                  {msg.id === latestAssistant?.id &&
-                    msg.suggestedReplies &&
-                    msg.suggestedReplies.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-0.5">
-                        {msg.suggestedReplies.map((reply, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            disabled={isThinking}
-                            onClick={() =>
-                              handleSendTurn({ transcript: reply.plain })
-                            }
-                            className="group rounded-xl border border-[#1E2635] bg-[#0D1118] px-3 py-1.5 text-left transition-colors hover:border-[#2DD4BF]/45 hover:bg-[#111E22] disabled:opacity-50"
-                          >
-                            <div className="text-xs text-[#ECEAE4]">
-                              <FuriganaText
-                                segments={reply.segments}
-                                fallbackText={reply.plain}
-                                showFurigana={settings.showFurigana}
-                              />
-                            </div>
-                            <div className="text-[10px] text-[#7B8494] group-hover:text-[#94A3B8]">
-                              {reply.english}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
                 </div>
               );
-            })}
+            }
 
-            {isThinking && (
-              <div className="flex items-center gap-2 text-xs text-[#8B92A0]">
-                <span className="h-2 w-2 rounded-full bg-[#EAB308] animate-ping" />
-                <span className="font-mono">
-                  Kuro is reading your Japanese…
-                </span>
+            return (
+              <div key={msg.id} className="space-y-3">
+                {msg.correction && (
+                  <CorrectionCard
+                    correction={msg.correction}
+                    showFurigana={settings.showFurigana}
+                    jlptLevel={settings.jlptLevel}
+                    register={settings.register}
+                    onPlayPhrase={(phrase, spd) =>
+                      voiceOut.speakSingle(phrase, "ja", spd)
+                    }
+                  />
+                )}
+
+                <article
+                  className={`rounded-[20px] rounded-tl-md bg-surface ${
+                    isLatest ? "px-6 py-5" : "px-5 py-4"
+                  }`}
+                >
+                  <header className="mb-1 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <KuroMark className="h-4 w-4" />
+                      <span className="text-[13px] font-medium text-muted">Kuro</span>
+                      {msg.isDemo && (
+                        <span className="rounded-full bg-raised px-2 py-0.5 text-[11px] text-muted">
+                          Demo
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => voiceOut.speakSingle(msg.plainText, "ja")}
+                        className="grid h-8 w-8 place-items-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink"
+                        title="Play again"
+                        aria-label="Play again"
+                      >
+                        <Volume2 className="h-4 w-4" strokeWidth={1.5} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => voiceOut.speakSingle(msg.plainText, "ja", 0.75)}
+                        className="grid h-8 w-8 place-items-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink"
+                        title="Play slowly (0.75x)"
+                        aria-label="Play slowly"
+                      >
+                        <Gauge className="h-4 w-4" strokeWidth={1.5} />
+                      </button>
+                      {msg.englishTranslation && (
+                        <button
+                          type="button"
+                          aria-pressed={showEn}
+                          onClick={() =>
+                            setRevealedTranslations((prev) => ({
+                              ...prev,
+                              [msg.id]: !prev[msg.id],
+                            }))
+                          }
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+                            showEn
+                              ? "bg-raised text-ink"
+                              : "text-faint hover:bg-raised hover:text-ink"
+                          }`}
+                        >
+                          <Languages className="h-4 w-4" strokeWidth={1.5} />
+                          {showEn ? "Hide English" : "Translate"}
+                        </button>
+                      )}
+                    </div>
+                  </header>
+
+                  <div className={isLatest ? "text-2xl text-ink" : "text-lg text-muted"}>
+                    <FuriganaText
+                      segments={msg.segments}
+                      fallbackText={msg.plainText}
+                      showFurigana={settings.showFurigana}
+                    />
+                  </div>
+
+                  {settings.showRomaji && msg.romaji && (
+                    <p className="mt-1.5 tabular-nums text-[13px] text-faint">{msg.romaji}</p>
+                  )}
+
+                  {showEn && msg.englishTranslation && (
+                    <p className="mt-3 border-t border-line pt-3 text-sm text-muted">
+                      {msg.englishTranslation}
+                    </p>
+                  )}
+                </article>
+
+                {isLatest &&
+                  msg.suggestedReplies &&
+                  msg.suggestedReplies.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {msg.suggestedReplies.map((reply, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={isThinking}
+                          onClick={() => handleSendTurn({ transcript: reply.plain })}
+                          className="rounded-2xl border border-control px-3.5 py-2 text-left transition-[background-color,transform] hover:-translate-y-px hover:bg-surface active:translate-y-0 disabled:opacity-50"
+                        >
+                          <span className="block text-sm text-ink">
+                            <FuriganaText
+                              segments={reply.segments}
+                              fallbackText={reply.plain}
+                              showFurigana={settings.showFurigana}
+                            />
+                          </span>
+                          <span className="block text-[13px] text-faint">{reply.english}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
               </div>
-            )}
+            );
+          })}
 
-            <div ref={chatEndRef} />
-          </div>
-        </main>
+          {isThinking && (
+            <p className="flex items-center gap-2 text-[13px] text-faint" aria-live="polite">
+              <span className="h-2 w-2 rounded-full bg-faint" />
+              Kuro is reading your Japanese…
+            </p>
+          )}
 
-        {/* Bottom Quick Input Bar */}
-        <footer className="border-t border-[#1B2230] bg-[#0C0F14] px-4 py-3">
-          <form
-            onSubmit={handleFormSubmit}
-            className="mx-auto flex max-w-3xl items-center gap-2"
+          <div ref={chatEndRef} />
+        </div>
+      </main>
+
+      {/* Composer */}
+      <footer className="shrink-0 border-t border-line">
+        <form onSubmit={handleFormSubmit} className={`${COLUMN} flex items-center gap-2 py-3`}>
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder='Type in Japanese, or ask "How do you say X?"'
+            aria-label="Message to Kuro"
+            className="h-11 min-w-0 flex-1 rounded-full border border-control bg-surface px-5 text-[15px] text-ink placeholder-faint focus:border-ink focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim() || isThinking}
+            aria-label="Send"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-raised px-4 text-sm font-medium text-ink transition-[background-color,transform] hover:bg-control active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <input
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder='Type in Japanese, or ask "How do you say X?"'
-              className="flex-1 rounded-xl border border-[#1E2635] bg-[#090B0E] px-4 py-2.5 text-sm text-[#ECEAE4] placeholder-[#5B6475] focus:border-[#2DD4BF]/50 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!inputText.trim() || isThinking}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2DD4BF] px-4 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#5EEAD4] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" />
-              <span className="hidden sm:inline">Send</span>
-            </button>
-          </form>
-        </footer>
-      </div>
+            <Send className="h-4 w-4" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Send</span>
+          </button>
+        </form>
+      </footer>
     </div>
   );
 }

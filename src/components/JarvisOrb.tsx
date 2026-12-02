@@ -69,35 +69,26 @@ export function JarvisOrb({
 
       ctx.clearRect(0, 0, size, size);
 
-      // State color palette (cyber-zen restrained hues)
-      let primary = "#2DD4BF"; // jade teal
-      let secondary = "#14B8A6";
-      let glowRgba = "rgba(45, 212, 191,";
+      // Colour follows who is talking: Kuro in the brand bronze, you in ink, thinking in grey.
+      // Flat strokes only: no glow or gradient halo (app style "true-black-flat").
+      let primary = "#4a4a4a"; // idle ring
+      let secondary = "#4a4a4a";
+      let tickRgba = "rgba(148, 148, 148,";
 
       if (curState === "listening") {
-        primary = "#F97316"; // torii vermilion
-        secondary = "#FB923C";
-        glowRgba = "rgba(249, 115, 22,";
+        primary = "#f2f2f2";
+        secondary = "#f2f2f2";
+        tickRgba = "rgba(242, 242, 242,";
       } else if (curState === "thinking") {
-        primary = "#EAB308"; // kinpaku gold
-        secondary = "#FACC15";
-        glowRgba = "rgba(234, 179, 8,";
-      } else if (curState === "speaking" && curMood === "playful") {
-        primary = "#38BDF8";
-        secondary = "#2DD4BF";
-        glowRgba = "rgba(56, 189, 248,";
+        primary = "#b4b4b4";
+        secondary = "#949494";
+        tickRgba = "rgba(180, 180, 180,";
+      } else if (curState === "speaking") {
+        primary = "#a08672";
+        secondary = "#a08672";
+        tickRgba = "rgba(160, 134, 114,";
       }
-
-      // 1. Ambient core halo
-      const haloRadius = size * 0.46 + smoothedLevel * 10;
-      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, haloRadius);
-      grad.addColorStop(0, `${glowRgba} ${0.22 + smoothedLevel * 0.22})`);
-      grad.addColorStop(0.55, `${glowRgba} ${0.06 + smoothedLevel * 0.07})`);
-      grad.addColorStop(1, `${glowRgba} 0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, haloRadius, 0, Math.PI * 2);
-      ctx.fill();
+      void curMood;
 
       // 2. Outer precision HUD dial ticks (60 ticks)
       const outerR = size * 0.44;
@@ -109,8 +100,8 @@ export function JarvisOrb({
         const major = i % 5 === 0;
         const inner = outerR - (major ? 6 : 3);
         ctx.strokeStyle = major
-          ? `${glowRgba} 0.45)`
-          : "rgba(148, 163, 184, 0.16)";
+          ? `${tickRgba} 0.55)`
+          : "rgba(148, 148, 148, 0.18)";
         ctx.lineWidth = major ? 1.4 : 1;
         ctx.beginPath();
         ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
@@ -124,7 +115,7 @@ export function JarvisOrb({
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-t * (curState === "thinking" ? 1.6 : 0.25));
-      ctx.strokeStyle = `${glowRgba} 0.5)`;
+      ctx.strokeStyle = `${tickRgba} 0.6)`;
       ctx.lineWidth = 1.5;
       for (let k = 0; k < 3; k++) {
         const startA = k * ((Math.PI * 2) / 3) + 0.2;
@@ -159,22 +150,12 @@ export function JarvisOrb({
       ctx.strokeStyle = primary;
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = `${glowRgba} ${0.08 + smoothedLevel * 0.14})`;
+      ctx.fillStyle = "#161616";
       ctx.fill();
 
       // 5. Inner core disc
       const coreR = size * 0.175 + smoothedLevel * 3.5;
-      const coreGrad = ctx.createRadialGradient(
-        cx - coreR * 0.25,
-        cy - coreR * 0.25,
-        2,
-        cx,
-        cy,
-        coreR
-      );
-      coreGrad.addColorStop(0, "#19222E");
-      coreGrad.addColorStop(1, "#0B0F15");
-      ctx.fillStyle = coreGrad;
+      ctx.fillStyle = "#1c1c1c";
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
@@ -184,7 +165,7 @@ export function JarvisOrb({
       ctx.stroke();
 
       // 6. Kanji core mark "黒"
-      ctx.fillStyle = "#ECEAE4";
+      ctx.fillStyle = "#f2f2f2";
       ctx.font = `600 ${Math.round(size * 0.115)}px "Noto Sans JP", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -202,7 +183,7 @@ export function JarvisOrb({
       type="button"
       onClick={onClick}
       aria-label="Toggle voice interaction"
-      className="group relative flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/60 transition-transform duration-200 active:scale-[0.98]"
+      className="group relative flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/70 transition-transform duration-200 active:scale-[0.98]"
       style={{ width: size, height: size }}
     >
       <canvas

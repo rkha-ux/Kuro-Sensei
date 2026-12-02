@@ -2,9 +2,6 @@
 
 import {
   SlidersHorizontal,
-  Volume2,
-  Mic,
-  RotateCcw,
   X,
   Radio,
   Keyboard,
@@ -33,7 +30,6 @@ interface ControlSidebarProps {
   onClose: () => void;
   onUpdate: (patch: Partial<TutorSettings>) => void;
   onSelectTopic: (topicId: string) => void;
-  onResetConversation: () => void;
 }
 
 const JLPT_LEVELS: JlptLevel[] = ["N5", "N4", "N3", "N2", "N1"];
@@ -46,6 +42,25 @@ const ENGINE_OPTIONS: Array<{ id: VoiceEngine; label: string }> = [
   { id: "browser", label: "Browser" },
 ];
 
+/* shared looks: a segmented track on the panel tone, its selected option one step lighter */
+const TRACK = "grid gap-1 rounded-full bg-surface p-1";
+const SEG = "h-9 rounded-full text-[13px] font-medium transition-colors";
+const SEG_ON = "bg-raised text-ink";
+const SEG_OFF = "text-faint hover:text-ink";
+/* list rows: a grey pill marks the selection, the label brightens */
+const ROW = "flex w-full items-center justify-between gap-3 rounded-xl px-3 text-left transition-colors";
+const ROW_ON = "bg-surface text-ink";
+const ROW_OFF = "text-muted hover:bg-surface/60 hover:text-ink";
+
+function GroupLabel({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <div className="mb-2 flex items-center justify-between px-1">
+      <h3 className="text-[13px] font-normal text-faint">{children}</h3>
+      {aside}
+    </div>
+  );
+}
+
 export function ControlSidebar({
   settings,
   health,
@@ -53,7 +68,6 @@ export function ControlSidebar({
   onClose,
   onUpdate,
   onSelectTopic,
-  onResetConversation,
 }: ControlSidebarProps) {
   const jlptMeta = JLPT_GUIDELINES[settings.jlptLevel];
 
@@ -63,59 +77,36 @@ export function ControlSidebar({
       {open && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-black/70"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[312px] flex-col border-r border-[#1B2230] bg-[#0C0F14] transition-transform duration-200 lg:static lg:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
+        id="kuro-settings"
+        aria-label="Settings"
+        aria-hidden={!open}
+        className={`fixed inset-y-0 right-0 z-40 flex w-[min(100%,380px)] flex-col border-l border-line bg-ground transition-[transform,visibility] duration-200 ${
+          open ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between border-b border-[#1B2230] px-4 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 font-jp text-sm font-bold text-[#2DD4BF]">
-              黒
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-sm font-semibold tracking-wide text-[#ECEAE4]">
-                  KURO
-                </h1>
-                <span className="font-mono text-[10px] text-[#64748B]">
-                  v1.0
-                </span>
-              </div>
-              <p className="text-[11px] text-[#8B92A0]">
-                Japanese speaking practice
-              </p>
-            </div>
-          </div>
-
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-line pl-5 pr-2">
+          <h2 className="text-[15px] font-medium text-ink">Settings</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#8B92A0] hover:bg-[#161C27] hover:text-[#ECEAE4] lg:hidden"
-            aria-label="Close controls"
+            className="grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink"
+            aria-label="Close settings"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Scrollable controls */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
-          {/* 1. Speech Register */}
+        {/* Scrollable settings */}
+        <div className="flex-1 space-y-7 overflow-y-auto px-4 py-5">
+          {/* Politeness */}
           <section>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                Politeness
-              </span>
-              <span className="font-jp text-[11px] text-[#2DD4BF]">
-                {settings.register === "casual" ? "タメ口" : "敬語"}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-[#1E2533] bg-[#090B0E] p-1">
+            <GroupLabel>Politeness</GroupLabel>
+            <div className={`${TRACK} grid-cols-2`}>
               {(
                 [
                   { id: "casual", title: "Casual", sub: "タメ口" },
@@ -127,65 +118,44 @@ export function ControlSidebar({
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onUpdate({ register: item.id })}
-                    className={`rounded-md px-2.5 py-2 text-left transition-colors ${
-                      active
-                        ? "bg-[#152226] text-[#ECEAE4] ring-1 ring-[#2DD4BF]/40"
-                        : "text-[#8B92A0] hover:bg-[#12161F] hover:text-[#CBD5E1]"
-                    }`}
+                    className={`${SEG} inline-flex items-center justify-center gap-1.5 ${active ? SEG_ON : SEG_OFF}`}
                   >
-                    <div className="text-xs font-semibold">{item.title}</div>
-                    <div className="font-jp text-[10px] opacity-75">
-                      {item.sub}
-                    </div>
+                    {item.title}
+                    <span className="font-jp text-xs font-normal text-faint">{item.sub}</span>
                   </button>
                 );
               })}
             </div>
           </section>
 
-          {/* 2. JLPT Level */}
+          {/* JLPT level */}
           <section>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                JLPT level
-              </span>
-              <span className="rounded bg-[#EAB308]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDE047]">
-                {settings.jlptLevel}
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-1 rounded-lg border border-[#1E2533] bg-[#090B0E] p-1">
+            <GroupLabel>JLPT level</GroupLabel>
+            <div className={`${TRACK} grid-cols-5`}>
               {JLPT_LEVELS.map((lvl) => {
                 const active = settings.jlptLevel === lvl;
                 return (
                   <button
                     key={lvl}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onUpdate({ jlptLevel: lvl })}
-                    className={`rounded-md py-1.5 font-mono text-xs font-semibold transition-colors ${
-                      active
-                        ? "bg-[#2DD4BF] text-[#090B0E]"
-                        : "text-[#8B92A0] hover:bg-[#141923] hover:text-[#ECEAE4]"
-                    }`}
+                    className={`${SEG} tabular-nums ${active ? SEG_ON : SEG_OFF}`}
                   >
                     {lvl}
                   </button>
                 );
               })}
             </div>
-            <p className="mt-1.5 text-[11px] text-[#7B8494]">
-              {jlptMeta.shortDesc}
-            </p>
+            <p className="mt-2 px-1 text-[13px] text-faint">{jlptMeta.shortDesc}</p>
           </section>
 
-          {/* 3. Topic / Scenario */}
+          {/* Topic */}
           <section>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                Topic
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <GroupLabel>Topic</GroupLabel>
+            <div className="space-y-0.5">
               {TOPIC_SCENARIOS.map((topic) => {
                 const active =
                   !settings.customTopic.trim() && settings.topicId === topic.id;
@@ -193,19 +163,12 @@ export function ControlSidebar({
                   <button
                     key={topic.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onSelectTopic(topic.id)}
-                    className={`rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                      active
-                        ? "border-[#2DD4BF]/45 bg-[#122024] text-[#ECEAE4]"
-                        : "border-[#1C2330] bg-[#10141B] text-[#94A3B8] hover:border-[#2B3548] hover:text-[#ECEAE4]"
-                    }`}
+                    className={`${ROW} h-10 ${active ? ROW_ON : ROW_OFF}`}
                   >
-                    <div className="truncate text-xs font-medium">
-                      {topic.title}
-                    </div>
-                    <div className="truncate font-jp text-[10px] text-[#64748B]">
-                      {topic.jpTitle}
-                    </div>
+                    <span className="shrink-0 text-sm font-medium">{topic.title}</span>
+                    <span className="min-w-0 truncate font-jp text-[13px] text-faint">{topic.jpTitle}</span>
                   </button>
                 );
               })}
@@ -214,56 +177,51 @@ export function ControlSidebar({
               type="text"
               value={settings.customTopic}
               onChange={(e) => onUpdate({ customTopic: e.target.value })}
-              placeholder="Or type your own topic…"
-              className="mt-2 w-full rounded-lg border border-[#1E2533] bg-[#090B0E] px-3 py-1.5 text-xs text-[#ECEAE4] placeholder-[#525B6B] focus:border-[#2DD4BF]/50 focus:outline-none"
+              placeholder="Or type your own topic"
+              aria-label="Your own topic"
+              className="mt-2 h-10 w-full rounded-full border border-control bg-ground px-4 text-sm text-ink placeholder-faint focus:border-ink focus:outline-none"
             />
           </section>
 
-          {/* 4. Anime Voice Persona & TTS */}
-          <section className="space-y-3 border-t border-[#1B2230] pt-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-              <Volume2 className="h-3.5 w-3.5 text-[#2DD4BF]" />
-              Voice
-            </div>
-
-            <div className="space-y-1.5">
-              {(Object.keys(VOICE_PRESETS) as VoicePresetId[]).map((id) => {
-                const preset = VOICE_PRESETS[id];
-                const active = settings.voicePreset === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onUpdate({ voicePreset: id })}
-                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors ${
-                      active
-                        ? "border-[#2DD4BF]/45 bg-[#122024] text-[#ECEAE4]"
-                        : "border-[#1C2330] bg-[#10141B] text-[#94A3B8] hover:border-[#2B3548]"
-                    }`}
-                  >
-                    <div>
-                      <div className="text-xs font-semibold">{preset.name}</div>
-                      <div className="text-[10px] text-[#7B8494]">
-                        {preset.role}
-                      </div>
-                    </div>
-                    <span className="font-jp text-[11px] text-[#2DD4BF]/85">
-                      {preset.jpName}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Speaking Speed */}
+          {/* Voice */}
+          <section className="space-y-4">
             <div>
-              <div className="mb-1 flex items-center justify-between text-[11px]">
-                <span className="text-[#8B92A0]">Speed</span>
-                <span className="font-mono text-[#2DD4BF]">
+              <GroupLabel>Voice</GroupLabel>
+              <div className="space-y-0.5">
+                {(Object.keys(VOICE_PRESETS) as VoicePresetId[]).map((id) => {
+                  const preset = VOICE_PRESETS[id];
+                  const active = settings.voicePreset === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onUpdate({ voicePreset: id })}
+                      className={`${ROW} min-h-12 py-1.5 ${active ? ROW_ON : ROW_OFF}`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium">{preset.name}</span>
+                        <span className="block text-[13px] text-faint">{preset.role}</span>
+                      </span>
+                      <span className="font-jp text-[13px] text-faint">{preset.jpName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Speaking speed */}
+            <div className="px-1">
+              <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                <label htmlFor="kuro-speed" className="text-faint">
+                  Speed
+                </label>
+                <span className="tabular-nums text-ink tabular-nums">
                   {settings.speakingSpeed.toFixed(2)}x
                 </span>
               </div>
               <input
+                id="kuro-speed"
                 type="range"
                 min={0.75}
                 max={1.25}
@@ -274,24 +232,25 @@ export function ControlSidebar({
                 }
                 className="w-full cursor-pointer"
               />
-              <div className="flex justify-between font-mono text-[10px] text-[#525B6B]">
+              <div className="flex justify-between tabular-nums text-[11px] text-faint">
                 <span>0.75x</span>
                 <span>1.00x</span>
                 <span>1.25x</span>
               </div>
             </div>
 
-            {/* TTS Engine */}
-            <div>
-              <label className="mb-1 block text-[11px] text-[#8B92A0]">
+            {/* TTS engine */}
+            <div className="px-1">
+              <label htmlFor="kuro-engine" className="mb-1.5 block text-[13px] text-faint">
                 Engine
               </label>
               <select
+                id="kuro-engine"
                 value={settings.voiceEngine}
                 onChange={(e) =>
                   onUpdate({ voiceEngine: e.target.value as VoiceEngine })
                 }
-                className="w-full rounded-lg border border-[#1E2533] bg-[#090B0E] px-2.5 py-1.5 text-xs text-[#ECEAE4] focus:border-[#2DD4BF]/50 focus:outline-none"
+                className="h-10 w-full rounded-full border border-control bg-ground px-4 text-sm text-ink focus:border-ink focus:outline-none"
               >
                 {ENGINE_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -300,46 +259,33 @@ export function ControlSidebar({
                 ))}
               </select>
               {health && (
-                <div className="mt-1.5 flex flex-wrap gap-1.5 font-mono text-[10px]">
-                  <span
-                    className={`rounded px-1.5 py-0.5 ${
-                      health.voicevox
-                        ? "bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                        : "bg-[#151A24] text-[#64748B]"
-                    }`}
-                  >
-                    VOICEVOX {health.voicevox ? "ON" : "OFF"}
-                  </span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 ${
-                      health.gemini
-                        ? "bg-[#2DD4BF]/15 text-[#2DD4BF]"
-                        : "bg-[#151A24] text-[#64748B]"
-                    }`}
-                  >
-                    GEMINI {health.gemini ? "ON" : "DEMO"}
-                  </span>
+                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-faint">
+                  <li className="inline-flex items-center gap-1.5">
+                    <span className={`h-1.5 w-1.5 rounded-full ${health.voicevox ? "bg-positive" : "bg-control"}`} />
+                    VOICEVOX {health.voicevox ? "on" : "off"}
+                  </li>
+                  <li className="inline-flex items-center gap-1.5">
+                    <span className={`h-1.5 w-1.5 rounded-full ${health.gemini ? "bg-positive" : "bg-warn"}`} />
+                    Gemini {health.gemini ? "on" : "demo"}
+                  </li>
                   {health.elevenlabs && (
-                    <span className="rounded bg-[#2DD4BF]/15 px-1.5 py-0.5 text-[#2DD4BF]">
-                      11LABS ON
-                    </span>
+                    <li className="inline-flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-positive" />
+                      ElevenLabs on
+                    </li>
                   )}
-                </div>
+                </ul>
               )}
             </div>
           </section>
 
-          {/* 5. Input / Listening Mode */}
-          <section className="space-y-2.5 border-t border-[#1B2230] pt-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-              <Mic className="h-3.5 w-3.5 text-[#F97316]" />
-              Input mode
-            </div>
-
-            <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#1E2533] bg-[#090B0E] p-1">
+          {/* Input mode */}
+          <section className="space-y-2">
+            <GroupLabel>Input mode</GroupLabel>
+            <div className={`${TRACK} grid-cols-3`}>
               {(
                 [
-                  { id: "jarvis", label: "Jarvis", icon: Radio },
+                  { id: "jarvis", label: "Hands-free", icon: Radio },
                   { id: "ptt", label: "Push", icon: Keyboard },
                   { id: "audio", label: "Audio", icon: AudioLines },
                 ] as Array<{
@@ -354,20 +300,17 @@ export function ControlSidebar({
                   <button
                     key={m.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onUpdate({ inputMode: m.id })}
-                    className={`flex flex-col items-center gap-1 rounded-md py-1.5 text-[11px] font-medium transition-colors ${
-                      active
-                        ? "bg-[#1B1714] text-[#FDBA74] ring-1 ring-[#F97316]/45"
-                        : "text-[#8B92A0] hover:bg-[#141923] hover:text-[#ECEAE4]"
-                    }`}
+                    className={`${SEG} inline-flex items-center justify-center gap-1.5 ${active ? SEG_ON : SEG_OFF}`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3.5 w-3.5" strokeWidth={1.5} />
                     {m.label}
                   </button>
                 );
               })}
             </div>
-            <p className="text-[11px] leading-snug text-[#7B8494]">
+            <p className="px-1 text-[13px] leading-5 text-faint">
               {settings.inputMode === "jarvis"
                 ? "Listens all the time and pauses while Kuro talks."
                 : settings.inputMode === "ptt"
@@ -375,62 +318,54 @@ export function ControlSidebar({
                   : "Sends your recording to Gemini so it can check pronunciation and pitch accent."}
             </p>
 
-            {/* STT Language */}
+            {/* Recognition language */}
             {settings.inputMode !== "audio" && (
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-[#8B92A0]">Recognition language</span>
-                <div className="flex gap-1">
+              <div className="flex items-center justify-between gap-3 px-1 pt-1">
+                <span className="text-[13px] text-faint">Recognition language</span>
+                <div className="flex gap-1 rounded-full bg-surface p-1">
                   {(
                     [
                       { id: "auto", label: "Auto" },
                       { id: "ja-JP", label: "JA" },
                       { id: "en-US", label: "EN" },
                     ] as Array<{ id: SttLanguage; label: string }>
-                  ).map((lang) => (
-                    <button
-                      key={lang.id}
-                      type="button"
-                      onClick={() => onUpdate({ sttLanguage: lang.id })}
-                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
-                        settings.sttLanguage === lang.id
-                          ? "bg-[#2DD4BF]/20 text-[#2DD4BF] ring-1 ring-[#2DD4BF]/40"
-                          : "bg-[#12161F] text-[#7B8494] hover:text-[#ECEAE4]"
-                      }`}
-                    >
-                      {lang.label}
-                    </button>
-                  ))}
+                  ).map((lang) => {
+                    const active = settings.sttLanguage === lang.id;
+                    return (
+                      <button
+                        key={lang.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onUpdate({ sttLanguage: lang.id })}
+                        className={`h-7 rounded-full px-2.5 text-[13px] font-medium transition-colors ${active ? SEG_ON : SEG_OFF}`}
+                      >
+                        {lang.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
           </section>
         </div>
 
-        {/* Footer reset */}
-        <div className="border-t border-[#1B2230] p-3">
-          <button
-            type="button"
-            onClick={onResetConversation}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#232C3C] bg-[#11151E] py-2 text-xs font-medium text-[#CBD5E1] hover:border-[#2DD4BF]/40 hover:text-[#ECEAE4] transition-colors"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            New conversation
-          </button>
-        </div>
       </aside>
     </>
   );
 }
 
-export function MobileControlsTrigger({ onClick }: { onClick: () => void }) {
+export function SettingsButton({ onClick, open }: { onClick: () => void; open: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[#222B3B] bg-[#11151D] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:border-[#2DD4BF]/40 lg:hidden"
+      aria-expanded={open}
+      aria-controls="kuro-settings"
+      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-surface sm:h-9"
     >
-      <SlidersHorizontal className="h-3.5 w-3.5 text-[#2DD4BF]" />
-      Controls
+      <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+      <span className="hidden sm:inline">Settings</span>
+      <span className="sm:hidden sr-only">Settings</span>
     </button>
   );
 }

@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   Volume2,
   Gauge,
-  Sparkles,
   ArrowRight,
   MessageSquareText,
   ChevronDown,
@@ -113,131 +112,114 @@ export function CorrectionCard({
   };
 
   return (
-    <div className="mb-2.5 overflow-hidden rounded-xl border border-[#F97316]/30 bg-[#14171F]/95 shadow-sm">
-      {/* Header strip */}
-      <div className="flex items-center justify-between border-b border-[#1E2533] bg-[#F97316]/[0.07] px-3.5 py-2">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 text-[#F97316]" />
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#FDBA74]">
-            {ERROR_LABELS[correction.errorType] || "Correction"}
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5">
+    <section className="overflow-hidden rounded-[20px] bg-surface" aria-label="Correction">
+      {/* Header: the kind of fix and the two ways to hear it */}
+      <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-ink">
+          <span className="h-1.5 w-1.5 rounded-full bg-negative" />
+          {ERROR_LABELS[correction.errorType] || "Correction"}
+        </h3>
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onPlayPhrase(correction.naturalJapanese)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#273142] bg-[#10141C] px-2 py-0.5 text-[11px] text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-[#2DD4BF] transition-colors"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-control px-3 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
             title="Play the corrected sentence"
           >
-            <Volume2 className="h-3 w-3" />
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             Listen
           </button>
           <button
             type="button"
             onClick={() => onPlayPhrase(correction.naturalJapanese, 0.75)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#273142] bg-[#10141C] px-2 py-0.5 text-[11px] text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-[#2DD4BF] transition-colors"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-control px-3 tabular-nums text-[13px] text-ink transition-colors hover:bg-raised"
             title="Play slowly (0.75x)"
           >
-            <Gauge className="h-3 w-3" />
+            <Gauge className="h-3.5 w-3.5" strokeWidth={1.5} />
             0.75x
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Comparison grid */}
-      <div className="grid gap-3 p-3.5 sm:grid-cols-[1fr_auto_1.2fr] sm:items-center">
-        <div className="rounded-lg border border-[#1E2533] bg-[#0D1016] px-3 py-2">
-          <div className="mb-1 text-[10px] font-medium tracking-wider uppercase text-[#8B92A0]">
+      {/* What you said, then the natural Japanese */}
+      <div className="grid gap-2 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.3fr)] sm:items-stretch">
+        <div className="rounded-2xl bg-raised px-4 py-3">
+          <p className="mb-1 text-[13px] text-faint">
             {isTranslation ? "You asked" : "What you said"}
-          </div>
+          </p>
           <p
-            className={`text-sm font-jp ${
+            className={`font-jp text-[15px] ${
               isTranslation
-                ? "text-[#CBD5E1]"
-                : "text-[#FCA5A5]/90 line-through decoration-[#F97316]/60"
+                ? "text-ink"
+                : "text-muted line-through decoration-negative/80"
             }`}
           >
             {correction.userSaid}
           </p>
         </div>
 
-        <div className="hidden sm:flex justify-center text-[#475569]">
-          <ArrowRight className="h-4 w-4" />
+        <div className="hidden items-center justify-center text-faint sm:flex">
+          <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </div>
 
-        <div className="rounded-lg border border-[#2DD4BF]/25 bg-[#0C1618]/80 px-3 py-2">
-          <div className="mb-1 text-[10px] font-medium tracking-wider uppercase text-[#2DD4BF]">
-            Natural Japanese
-          </div>
-          <div className="text-[15px] font-medium text-[#ECEAE4]">
+        <div className="rounded-2xl bg-raised px-4 py-3">
+          <p className="mb-1 text-[13px] text-faint">Natural Japanese</p>
+          <div className="text-[17px] font-medium text-ink">
             <FuriganaText
               segments={correction.naturalSegments}
               fallbackText={correction.naturalJapanese}
               showFurigana={showFurigana}
             />
           </div>
-          <div className="mt-1 font-mono text-[11px] text-[#7DD3C7]/90">
-            {correction.romaji}
-          </div>
+          <p className="mt-1 tabular-nums text-[13px] text-faint">{correction.romaji}</p>
         </div>
       </div>
 
-      {/* Pitch accent + English explanation */}
-      <div className="space-y-2 border-t border-[#1E2533]/80 bg-[#0F131A]/70 px-3.5 py-2.5">
+      {/* Pitch accent and the English explanation */}
+      <div className="space-y-3 px-5 pb-4">
         {correction.pitchAccentTip && correction.pitchAccentTip.trim() && (
-          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-[#EAB308]/25 bg-[#EAB308]/[0.08] px-2.5 py-1 text-[11px] text-[#FDE047]">
-            <span className="font-semibold uppercase tracking-wider text-[10px] text-[#EAB308]">
-              Pitch
-            </span>
-            <span className="font-mono text-[#FEF08A]">
-              {correction.pitchAccentTip}
-            </span>
-          </div>
+          <p className="inline-flex flex-wrap items-center gap-2 rounded-full bg-raised px-3 py-1 text-[13px]">
+            <span className="text-faint">Pitch</span>
+            <span className="tabular-nums text-ink">{correction.pitchAccentTip}</span>
+          </p>
         )}
-        <p className="text-[13px] leading-relaxed text-[#CBD5E1]">
-          {correction.explanationEn}
-        </p>
+        <p className="text-sm leading-6 text-muted">{correction.explanationEn}</p>
 
-        {/* Side English Q&A toggle */}
-        <div className="pt-1">
-          <button
-            type="button"
-            onClick={() => setQaOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#253044] bg-[#121722] px-2.5 py-1 text-[11px] font-medium text-[#93C5FD] hover:border-[#38BDF8]/50 hover:text-[#BAE6FD] transition-colors"
-          >
-            <MessageSquareText className="h-3.5 w-3.5" />
-            <span>
-              Ask a question
-              {thread.length > 0 ? ` (${Math.ceil(thread.length / 2)})` : ""}
-            </span>
-            {qaOpen ? (
-              <ChevronUp className="h-3 w-3 opacity-75" />
-            ) : (
-              <ChevronDown className="h-3 w-3 opacity-75" />
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-expanded={qaOpen}
+          onClick={() => setQaOpen((v) => !v)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-full px-0 text-[13px] font-medium text-ink underline-offset-4 hover:underline"
+        >
+          <MessageSquareText className="h-4 w-4" strokeWidth={1.5} />
+          <span>
+            Ask a question
+            {thread.length > 0 ? ` (${Math.ceil(thread.length / 2)})` : ""}
+          </span>
+          {qaOpen ? (
+            <ChevronUp className="h-3.5 w-3.5 text-faint" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5 text-faint" />
+          )}
+        </button>
       </div>
 
-      {/* Dedicated English Side-Chat Section (does not disrupt main Japanese chat) */}
+      {/* English side chat, kept out of the main Japanese conversation */}
       {qaOpen && (
-        <div className="border-t border-[#1E293B] bg-[#0B0F17] px-3.5 py-3">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[10px] tracking-wider uppercase text-[#7DD3FC]">
-              Questions in English · kept out of the main chat
-            </span>
-          </div>
+        <div className="border-t border-line px-5 py-4">
+          <p className="mb-3 text-[13px] text-faint">
+            Questions in English · kept out of the main chat
+          </p>
 
-          {/* Quick-ask chips before first question */}
           {thread.length === 0 && (
-            <div className="mb-2.5 flex flex-wrap gap-1.5">
+            <div className="mb-3 flex flex-wrap gap-2">
               {QUICK_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   disabled={loading}
                   onClick={() => askFollowUp(q)}
-                  className="rounded-full border border-[#1E293B] bg-[#111827] px-2.5 py-1 text-[11px] text-[#94A3B8] hover:border-[#38BDF8]/40 hover:text-[#E2E8F0] transition-colors disabled:opacity-50"
+                  className="rounded-full border border-control px-3 py-1.5 text-[13px] text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -245,21 +227,18 @@ export function CorrectionCard({
             </div>
           )}
 
-          {/* Mini Q&A thread */}
           {thread.length > 0 && (
-            <div className="mb-2.5 max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div className="mb-3 max-h-56 space-y-2 overflow-y-auto pr-1">
               {thread.map((turn) => (
                 <div
                   key={turn.id}
-                  className={`flex ${
-                    turn.role === "user" ? "justify-end" : "justify-start"
-                  }`}
+                  className={`flex ${turn.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[88%] whitespace-pre-wrap rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                    className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-[13px] leading-5 ${
                       turn.role === "user"
-                        ? "rounded-tr-xs border border-[#1E3A5F] bg-[#0F2138] text-[#E0F2FE]"
-                        : "rounded-tl-xs border border-[#1E293B] bg-[#121824] text-[#CBD5E1]"
+                        ? "rounded-tr-md bg-raised text-ink"
+                        : "rounded-tl-md bg-ground text-muted"
                     }`}
                   >
                     {turn.text}
@@ -267,38 +246,36 @@ export function CorrectionCard({
                 </div>
               ))}
               {loading && (
-                <div className="flex items-center gap-1.5 text-[11px] text-[#7DD3FC]">
+                <p className="flex items-center gap-1.5 text-[13px] text-faint">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Writing an answer…</span>
-                </div>
+                  Writing an answer…
+                </p>
               )}
             </div>
           )}
 
-          {qaError && (
-            <p className="mb-2 text-[11px] text-red-300">{qaError}</p>
-          )}
+          {qaError && <p className="mb-2 text-xs text-negative">{qaError}</p>}
 
-          {/* English question input */}
-          <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <input
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask about this grammar or wording…"
-              className="flex-1 rounded-lg border border-[#1E293B] bg-[#090D14] px-3 py-1.5 text-xs text-[#ECEAE4] placeholder-[#5B6475] focus:border-[#38BDF8]/50 focus:outline-none"
+              placeholder="Ask about this grammar or wording"
+              aria-label="Your question in English"
+              className="h-10 min-w-0 flex-1 rounded-full border border-control bg-ground px-4 text-sm text-ink placeholder-faint focus:border-ink focus:outline-none"
             />
             <button
               type="submit"
               disabled={!question.trim() || loading}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#38BDF8]/20 px-3 py-1.5 text-xs font-medium text-[#7DD3FC] ring-1 ring-[#38BDF8]/35 hover:bg-[#38BDF8]/30 disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-raised px-4 text-sm font-medium text-ink transition-colors hover:bg-control disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Send className="h-3 w-3" />
+              <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
               Ask
             </button>
           </form>
         </div>
       )}
-    </div>
+    </section>
   );
 }
