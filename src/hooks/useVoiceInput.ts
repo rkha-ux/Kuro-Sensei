@@ -189,14 +189,14 @@ export function useVoiceInput({
     try {
       await ensureMicAnalyser();
     } catch {
-      setError("Microphone access was denied. Please allow mic permissions.");
+      setError("Microphone access denied. Allow it in your browser settings.");
       setJarvisArmed(false);
       return;
     }
 
     if (!SpeechRec) {
       setError(
-        "Web Speech API is unavailable in this browser. Switch to Acoustic Audio mode or type below."
+        "This browser can't do speech recognition. Switch to Audio mode or type instead."
       );
       return;
     }
@@ -237,7 +237,7 @@ export function useVoiceInput({
     rec.onerror = (ev) => {
       if (ev.error === "no-speech" || ev.error === "aborted") return;
       if (ev.error === "not-allowed") {
-        setError("Microphone permission blocked.");
+        setError("Microphone access blocked.");
         setJarvisArmed(false);
       } else {
         setError(`Speech recognition notice: ${ev.error}`);
@@ -300,9 +300,9 @@ export function useVoiceInput({
       mediaRecorderRef.current = recorder;
       recorder.start();
       setIsListening(true);
-      setInterimTranscript("Recording audio for Gemini pronunciation analysis…");
+      setInterimTranscript("Recording…");
     } catch {
-      setError("Could not start microphone recording.");
+      setError("Couldn't start recording.");
       setIsListening(false);
     }
   }, [ensureMicAnalyser]);

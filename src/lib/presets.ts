@@ -13,7 +13,7 @@ export const VOICE_PRESETS: Record<VoicePresetId, VoicePreset> = {
     jpName: "クロ先輩",
     role: "Calm / Cool Mentor",
     description:
-      "Composed, sharp, and encouraging — Jarvis precision with calm anime senpai warmth.",
+      "Calm and precise. Gives clear, encouraging feedback.",
     voicevoxSpeakerId: 11, // 玄野武宏 (Kurono Takehiro - normal)
     voicevoxPitchScale: -0.02,
     voicevoxIntonationScale: 1.05,
@@ -30,7 +30,7 @@ export const VOICE_PRESETS: Record<VoicePresetId, VoicePreset> = {
     jpName: "ハル（元気）",
     role: "Energetic / Upbeat",
     description:
-      "High-energy anime training partner who celebrates every breakthrough.",
+      "High energy. Cheers when you get something right.",
     voicevoxSpeakerId: 2, // 四国めたん (Shikoku Metan - normal)
     voicevoxPitchScale: 0.04,
     voicevoxIntonationScale: 1.25,
@@ -47,7 +47,7 @@ export const VOICE_PRESETS: Record<VoicePresetId, VoicePreset> = {
     jpName: "モチ（マスコット）",
     role: "Cheerful Mascot",
     description:
-      "Playful, expressive companion voice — great for relaxed daily drills.",
+      "Playful and expressive. Good for low-key daily practice.",
     voicevoxSpeakerId: 3, // ずんだもん (Zundamon - normal)
     voicevoxPitchScale: 0.08,
     voicevoxIntonationScale: 1.35,
@@ -105,7 +105,7 @@ export const TOPIC_SCENARIOS: TopicScenario[] = [
     id: "free-talk",
     title: "Free Talk",
     jpTitle: "フリートーク",
-    description: "Open conversation on anything on your mind.",
+    description: "Talk about anything.",
     scenarioPrompt:
       "Open-ended free conversation. Follow the user's lead naturally and ask engaging follow-up questions.",
     greetingCasual: {
@@ -186,7 +186,7 @@ export const TOPIC_SCENARIOS: TopicScenario[] = [
     id: "anime-games",
     title: "Anime & Gaming",
     jpTitle: "アニメ・ゲーム",
-    description: "Discuss favorite shows, manga, characters, and games.",
+    description: "Favorite shows, manga, characters, and games.",
     scenarioPrompt:
       "Discuss anime, manga, JRPGs, and gaming culture with expressive natural reactions.",
     greetingCasual: {

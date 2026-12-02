@@ -30,15 +30,15 @@ interface CorrectionCardProps {
 }
 
 const ERROR_LABELS: Record<CorrectionData["errorType"], string> = {
-  pronunciation: "Pronunciation & Pitch",
-  grammar: "Grammar Coach",
-  phrasing: "Natural Phrasing",
-  translation: "How to Say It",
+  pronunciation: "Pronunciation",
+  grammar: "Grammar",
+  phrasing: "Phrasing",
+  translation: "How to say it",
 };
 
 const QUICK_QUESTIONS = [
   "Why is this more natural?",
-  "Give me 2 more examples",
+  "Give me two more examples",
   "How does this change in casual vs formal?",
 ];
 
@@ -88,7 +88,7 @@ export function CorrectionCard({
       });
       const data = (await res.json()) as { answer?: string; error?: string };
       if (!res.ok || !data.answer) {
-        throw new Error(data.error || "Failed to fetch explanation.");
+        throw new Error(data.error || "Couldn't load an explanation.");
       }
       setThread((prev) => [
         ...prev,
@@ -100,7 +100,7 @@ export function CorrectionCard({
       ]);
     } catch (err) {
       setQaError(
-        err instanceof Error ? err.message : "Could not get explanation."
+        err instanceof Error ? err.message : "Couldn't load an explanation."
       );
     } finally {
       setLoading(false);
@@ -119,7 +119,7 @@ export function CorrectionCard({
         <div className="flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-[#F97316]" />
           <span className="text-[11px] font-semibold tracking-wider uppercase text-[#FDBA74]">
-            {ERROR_LABELS[correction.errorType] || "Mentor Coaching"}
+            {ERROR_LABELS[correction.errorType] || "Correction"}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -127,7 +127,7 @@ export function CorrectionCard({
             type="button"
             onClick={() => onPlayPhrase(correction.naturalJapanese)}
             className="inline-flex items-center gap-1 rounded-md border border-[#273142] bg-[#10141C] px-2 py-0.5 text-[11px] text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-[#2DD4BF] transition-colors"
-            title="Hear natural Japanese"
+            title="Play the corrected sentence"
           >
             <Volume2 className="h-3 w-3" />
             Listen
@@ -136,7 +136,7 @@ export function CorrectionCard({
             type="button"
             onClick={() => onPlayPhrase(correction.naturalJapanese, 0.75)}
             className="inline-flex items-center gap-1 rounded-md border border-[#273142] bg-[#10141C] px-2 py-0.5 text-[11px] text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-[#2DD4BF] transition-colors"
-            title="Hear slowly (0.75x)"
+            title="Play slowly (0.75x)"
           >
             <Gauge className="h-3 w-3" />
             0.75x
@@ -207,7 +207,7 @@ export function CorrectionCard({
           >
             <MessageSquareText className="h-3.5 w-3.5" />
             <span>
-              Ask follow-up in English
+              Ask a question
               {thread.length > 0 ? ` (${Math.ceil(thread.length / 2)})` : ""}
             </span>
             {qaOpen ? (
@@ -224,7 +224,7 @@ export function CorrectionCard({
         <div className="border-t border-[#1E293B] bg-[#0B0F17] px-3.5 py-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="font-mono text-[10px] tracking-wider uppercase text-[#7DD3FC]">
-              English Side Q&A · Won&apos;t interrupt Japanese chat
+              Questions in English · kept out of the main chat
             </span>
           </div>
 
@@ -269,7 +269,7 @@ export function CorrectionCard({
               {loading && (
                 <div className="flex items-center gap-1.5 text-[11px] text-[#7DD3FC]">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Explaining in English…</span>
+                  <span>Writing an answer…</span>
                 </div>
               )}
             </div>
@@ -285,7 +285,7 @@ export function CorrectionCard({
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask anything in English about this grammar or phrasing…"
+              placeholder="Ask about this grammar or wording…"
               className="flex-1 rounded-lg border border-[#1E293B] bg-[#090D14] px-3 py-1.5 text-xs text-[#ECEAE4] placeholder-[#5B6475] focus:border-[#38BDF8]/50 focus:outline-none"
             />
             <button

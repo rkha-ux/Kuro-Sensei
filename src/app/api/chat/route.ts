@@ -271,7 +271,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Gemini servers are temporarily busy (high demand). Please speak or send again in a few seconds.",
+              "Gemini is busy right now. Try again in a few seconds.",
           },
           { status: 503 }
         );
@@ -297,7 +297,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[/api/chat] Error:", err);
     const errorMessage =
-      err instanceof Error ? err.message : "Failed to generate tutor response.";
+      err instanceof Error ? err.message : "Couldn't generate a reply.";
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

@@ -7,3 +7,7 @@ out/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# taste-skill build state and screenshots
+.taste-skill/
+shots/

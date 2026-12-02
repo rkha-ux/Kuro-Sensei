@@ -39,11 +39,11 @@ interface ControlSidebarProps {
 const JLPT_LEVELS: JlptLevel[] = ["N5", "N4", "N3", "N2", "N1"];
 
 const ENGINE_OPTIONS: Array<{ id: VoiceEngine; label: string }> = [
-  { id: "auto", label: "Auto (Best Available)" },
-  { id: "voicevox", label: "VOICEVOX (Local Anime)" },
+  { id: "auto", label: "Auto" },
+  { id: "voicevox", label: "VOICEVOX (local)" },
   { id: "gemini", label: "Gemini Native TTS" },
   { id: "elevenlabs", label: "ElevenLabs" },
-  { id: "browser", label: "Browser Built-in" },
+  { id: "browser", label: "Browser" },
 ];
 
 export function ControlSidebar({
@@ -88,7 +88,7 @@ export function ControlSidebar({
                 </span>
               </div>
               <p className="text-[11px] text-[#8B92A0]">
-                Voice Japanese Mentor
+                Japanese speaking practice
               </p>
             </div>
           </div>
@@ -109,7 +109,7 @@ export function ControlSidebar({
           <section>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                Speech Register
+                Politeness
               </span>
               <span className="font-jp text-[11px] text-[#2DD4BF]">
                 {settings.register === "casual" ? "タメ口" : "敬語"}
@@ -148,7 +148,7 @@ export function ControlSidebar({
           <section>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                JLPT Difficulty
+                JLPT level
               </span>
               <span className="rounded bg-[#EAB308]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDE047]">
                 {settings.jlptLevel}
@@ -182,7 +182,7 @@ export function ControlSidebar({
           <section>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
-                Topic & Scenario
+                Topic
               </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -214,7 +214,7 @@ export function ControlSidebar({
               type="text"
               value={settings.customTopic}
               onChange={(e) => onUpdate({ customTopic: e.target.value })}
-              placeholder="Or type any custom topic…"
+              placeholder="Or type your own topic…"
               className="mt-2 w-full rounded-lg border border-[#1E2533] bg-[#090B0E] px-3 py-1.5 text-xs text-[#ECEAE4] placeholder-[#525B6B] focus:border-[#2DD4BF]/50 focus:outline-none"
             />
           </section>
@@ -223,7 +223,7 @@ export function ControlSidebar({
           <section className="space-y-3 border-t border-[#1B2230] pt-4">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
               <Volume2 className="h-3.5 w-3.5 text-[#2DD4BF]" />
-              Anime Voice & Speed
+              Voice
             </div>
 
             <div className="space-y-1.5">
@@ -258,7 +258,7 @@ export function ControlSidebar({
             {/* Speaking Speed */}
             <div>
               <div className="mb-1 flex items-center justify-between text-[11px]">
-                <span className="text-[#8B92A0]">Speaking Speed</span>
+                <span className="text-[#8B92A0]">Speed</span>
                 <span className="font-mono text-[#2DD4BF]">
                   {settings.speakingSpeed.toFixed(2)}x
                 </span>
@@ -284,7 +284,7 @@ export function ControlSidebar({
             {/* TTS Engine */}
             <div>
               <label className="mb-1 block text-[11px] text-[#8B92A0]">
-                Voice Engine
+                Engine
               </label>
               <select
                 value={settings.voiceEngine}
@@ -333,7 +333,7 @@ export function ControlSidebar({
           <section className="space-y-2.5 border-t border-[#1B2230] pt-4">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#8B92A0]">
               <Mic className="h-3.5 w-3.5 text-[#F97316]" />
-              Voice Input Mode
+              Input mode
             </div>
 
             <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#1E2533] bg-[#090B0E] p-1">
@@ -369,16 +369,16 @@ export function ControlSidebar({
             </div>
             <p className="text-[11px] leading-snug text-[#7B8494]">
               {settings.inputMode === "jarvis"
-                ? "Hands-free continuous listening. Pauses automatically while Kuro speaks."
+                ? "Listens all the time and pauses while Kuro talks."
                 : settings.inputMode === "ptt"
-                  ? "Hold the mic button or Spacebar to speak, release to send."
-                  : "Sends raw mic audio directly to Gemini for acoustic pronunciation & pitch coaching."}
+                  ? "Hold the mic button or Space to talk. Release to send."
+                  : "Sends your recording to Gemini so it can check pronunciation and pitch accent."}
             </p>
 
             {/* STT Language */}
             {settings.inputMode !== "audio" && (
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-[#8B92A0]">STT Language</span>
+                <span className="text-[11px] text-[#8B92A0]">Recognition language</span>
                 <div className="flex gap-1">
                   {(
                     [
@@ -414,7 +414,7 @@ export function ControlSidebar({
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#232C3C] bg-[#11151E] py-2 text-xs font-medium text-[#CBD5E1] hover:border-[#2DD4BF]/40 hover:text-[#ECEAE4] transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            New Conversation
+            New conversation
           </button>
         </div>
       </aside>

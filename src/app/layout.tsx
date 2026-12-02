@@ -26,9 +26,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KURO // Jarvis-Inspired Japanese Tutor AI",
+  title: "KURO · Japanese conversation tutor",
   description:
-    "Real-time, voice-interactive Japanese conversation partner with live Furigana, JLPT adaptation, anime TTS voices, and bilingual pronunciation & grammar coaching.",
+    "Practice spoken Japanese at your JLPT level. Kuro talks back, shows furigana, and explains your grammar and pronunciation mistakes in English.",
 };
 
 export default function RootLayout({

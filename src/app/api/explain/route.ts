@@ -139,7 +139,7 @@ ${c.pitchAccentTip ? `- Pitch accent tip: ${c.pitchAccentTip}` : ""}
     return NextResponse.json(
       {
         error:
-          "Could not get an explanation right now. Please try again in a second.",
+          "Couldn't get an explanation. Try again in a moment.",
       },
       { status: 500 }
     );

@@ -110,7 +110,7 @@ export function KuroApp() {
         id: userMsgId,
         role: "user",
         timestamp: Date.now(),
-        plainText: text || "🎙️ Voice message (analyzing pronunciation…)",
+        plainText: text || "Voice message (checking pronunciation…)",
         inputAudioUsed: hasAudio,
       };
 
@@ -145,7 +145,7 @@ export function KuroApp() {
         };
 
         if (!res.ok) {
-          throw new Error(data.error || "Failed to get response from Kuro.");
+          throw new Error(data.error || "Kuro didn't reply. Try again.");
         }
 
         // If raw audio was sent, update the user's bubble with Gemini's exact transcription
@@ -298,20 +298,20 @@ export function KuroApp() {
     orbState === "thinking"
       ? "Kuro is thinking…"
       : orbState === "speaking"
-        ? `Speaking (${voiceOut.activeEngine}) · Tap orb to interrupt`
+        ? `Speaking (${voiceOut.activeEngine}) · tap the orb to stop`
         : orbState === "listening"
           ? settings.inputMode === "audio"
-            ? "Recording audio for pronunciation check…"
+            ? "Recording for pronunciation check…"
             : settings.inputMode === "jarvis"
-              ? "Jarvis Hands-Free · Listening…"
+              ? "Hands-free · listening…"
               : "Listening… release to send"
           : settings.inputMode === "jarvis"
             ? voiceIn.jarvisArmed
-              ? "Jarvis Armed · Ready"
-              : "Tap orb to start Hands-Free Jarvis"
+              ? "Hands-free on · go ahead"
+              : "Tap the orb to start hands-free mode"
             : settings.inputMode === "audio"
-              ? "Tap or hold Space for Acoustic Audio"
-              : "Hold mic or Spacebar to speak";
+              ? "Tap the orb or hold Space to record"
+              : "Hold the mic button or Space to talk";
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#090B0E] text-[#ECEAE4]">
@@ -356,7 +356,7 @@ export function KuroApp() {
                   ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
                   : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
               }`}
-              title="Toggle Furigana readings above Kanji"
+              title="Show readings above kanji"
             >
               ふりがな
             </button>
@@ -371,7 +371,7 @@ export function KuroApp() {
                   ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
                   : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
               }`}
-              title="Toggle Romaji transcription"
+              title="Show romaji"
             >
               Romaji
             </button>
@@ -387,7 +387,7 @@ export function KuroApp() {
                   ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/15 text-[#2DD4BF]"
                   : "border-[#1E2533] bg-[#10141B] text-[#7B8494] hover:text-[#CBD5E1]"
               }`}
-              title="Toggle automatic voice playback"
+              title="Read replies aloud"
             >
               {settings.autoSpeak ? (
                 <Volume2 className="h-3.5 w-3.5" />
@@ -403,12 +403,12 @@ export function KuroApp() {
         {health && !health.gemini && (
           <div className="flex items-center justify-between gap-2 border-b border-[#EAB308]/25 bg-[#EAB308]/[0.07] px-4 py-1.5 text-xs text-[#FDE047]">
             <span>
-              Running in <strong>Demo Mode</strong> — add{" "}
+              <strong>Demo mode.</strong> Add{" "}
               <code className="rounded bg-black/30 px-1 py-0.5 font-mono text-[11px]">
                 GEMINI_API_KEY
               </code>{" "}
-              to <code className="font-mono text-[11px]">.env.local</code> for
-              live Gemini AI tutoring.
+              to <code className="font-mono text-[11px]">.env.local</code> to
+              get real replies from Gemini.
             </span>
           </div>
         )}
@@ -461,8 +461,8 @@ export function KuroApp() {
                 >
                   <Radio className="h-3.5 w-3.5" />
                   {voiceIn.jarvisArmed
-                    ? "Hands-Free Active (Stop)"
-                    : "Start Jarvis Hands-Free"}
+                    ? "Stop hands-free"
+                    : "Start hands-free"}
                 </button>
               ) : (
                 <button
@@ -498,10 +498,10 @@ export function KuroApp() {
                     <MicOff className="h-3.5 w-3.5" />
                   )}
                   {voiceIn.isListening
-                    ? "Release to Send"
+                    ? "Release to send"
                     : settings.inputMode === "audio"
-                      ? "Hold for Acoustic Check"
-                      : "Hold to Speak (Space)"}
+                      ? "Hold to record"
+                      : "Hold to talk (Space)"}
                 </button>
               )}
 
@@ -543,7 +543,7 @@ export function KuroApp() {
                       {msg.inputAudioUsed && (
                         <div className="mt-1 flex items-center gap-1 font-mono text-[10px] text-[#2DD4BF]/80">
                           <AudioLines className="h-3 w-3" />
-                          Acoustic audio analyzed
+                          Checked from your audio
                         </div>
                       )}
                     </div>
@@ -587,7 +587,7 @@ export function KuroApp() {
                             voiceOut.speakSingle(msg.plainText, "ja")
                           }
                           className="rounded-md p-1.5 text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#2DD4BF] transition-colors"
-                          title="Replay Japanese"
+                          title="Play again"
                         >
                           <Volume2 className="h-3.5 w-3.5" />
                         </button>
@@ -597,7 +597,7 @@ export function KuroApp() {
                             voiceOut.speakSingle(msg.plainText, "ja", 0.75)
                           }
                           className="rounded-md p-1.5 text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#2DD4BF] transition-colors"
-                          title="Replay slowly (0.75x)"
+                          title="Play slowly (0.75x)"
                         >
                           <Gauge className="h-3.5 w-3.5" />
                         </button>
@@ -615,10 +615,10 @@ export function KuroApp() {
                                 ? "bg-[#2DD4BF]/15 text-[#2DD4BF]"
                                 : "text-[#8B92A0] hover:bg-[#1A2130] hover:text-[#CBD5E1]"
                             }`}
-                            title="Reveal English translation"
+                            title="Show English translation"
                           >
                             <Languages className="h-3.5 w-3.5" />
-                            {showEn ? "Hide EN" : "Translate"}
+                            {showEn ? "Hide English" : "Translate"}
                           </button>
                         )}
                       </div>
@@ -685,7 +685,7 @@ export function KuroApp() {
               <div className="flex items-center gap-2 text-xs text-[#8B92A0]">
                 <span className="h-2 w-2 rounded-full bg-[#EAB308] animate-ping" />
                 <span className="font-mono">
-                  Kuro is analyzing your Japanese…
+                  Kuro is reading your Japanese…
                 </span>
               </div>
             )}
@@ -704,7 +704,7 @@ export function KuroApp() {
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder='Speak above, or type Japanese / ask "How do you say X in Japanese?"…'
+              placeholder='Type in Japanese, or ask "How do you say X?"'
               className="flex-1 rounded-xl border border-[#1E2635] bg-[#090B0E] px-4 py-2.5 text-sm text-[#ECEAE4] placeholder-[#5B6475] focus:border-[#2DD4BF]/50 focus:outline-none"
             />
             <button
