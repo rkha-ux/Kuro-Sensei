@@ -13,6 +13,14 @@ export const runtime = "nodejs";
 // Cache the last fast working model in memory so we don't repeat 503/404 fallbacks every turn
 let cachedFastModel: { name: string; expiresAt: number } | null = null;
 
+// Models that reject thinkingBudget: 0, so we skip that setting instead of paying a failed round trip each turn
+const noThinkingZero = new Set<string>();
+
+// How long one model gets before we give up on it and try the next. Overloaded models can hang with no
+// reply at all, so without this cap a turn could wait for minutes.
+const PRIMARY_TIMEOUT_MS = 7000;
+const FALLBACK_TIMEOUT_MS = 8000;
+
 interface ChatHistoryItem {
   role: "user" | "assistant";
   plainText: string;
@@ -148,10 +156,10 @@ export async function POST(req: NextRequest) {
       new Set([
         preferredFirst,
         primaryModel,
-        "gemini-3.8-flash-lite",
-        "gemini-3.8-flash",
+        // Fast, light models that answer in ~1-2s when the main model is busy
         "gemini-3.5-flash-lite",
-        "gemini-3.5-flash",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
       ])
     );
 
@@ -203,8 +211,9 @@ export async function POST(req: NextRequest) {
 
     let response;
     let lastError: unknown;
-    for (const candidateModel of modelCandidates) {
-      let useThinkingZero = true;
+    for (const [index, candidateModel] of modelCandidates.entries()) {
+      let useThinkingZero = !noThinkingZero.has(candidateModel);
+      const timeoutMs = index === 0 ? PRIMARY_TIMEOUT_MS : FALLBACK_TIMEOUT_MS;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           response = await ai.models.generateContent({
@@ -216,6 +225,7 @@ export async function POST(req: NextRequest) {
               responseSchema: tutorResponseSchema,
               temperature: 0.65,
               maxOutputTokens: 2048,
+              abortSignal: AbortSignal.timeout(timeoutMs),
               ...(useThinkingZero
                 ? { thinkingConfig: { thinkingBudget: 0 } }
                 : {}),
@@ -237,9 +247,14 @@ export async function POST(req: NextRequest) {
             (msg.includes("thinking") || msg.includes("INVALID_ARGUMENT"))
           ) {
             useThinkingZero = false;
+            noThinkingZero.add(candidateModel);
             continue;
           }
 
+          const isTimeout =
+            (err instanceof Error && err.name === "AbortError") ||
+            msg.includes("aborted") ||
+            msg.includes("TimeoutError");
           const isNotFound =
             msg.includes("404") ||
             msg.includes("NOT_FOUND") ||
@@ -251,6 +266,11 @@ export async function POST(req: NextRequest) {
             msg.includes("429") ||
             msg.includes("RESOURCE_EXHAUSTED");
 
+          if (isTimeout) {
+            // The model hung: stop preferring it and move straight to a faster one
+            if (cachedFastModel?.name === candidateModel) cachedFastModel = null;
+            break;
+          }
           if (isNotFound) {
             break;
           }
@@ -267,7 +287,12 @@ export async function POST(req: NextRequest) {
     if (!response) {
       const rawMsg =
         lastError instanceof Error ? lastError.message : String(lastError);
-      if (rawMsg.includes("503") || rawMsg.includes("UNAVAILABLE")) {
+      if (
+        rawMsg.includes("503") ||
+        rawMsg.includes("UNAVAILABLE") ||
+        rawMsg.includes("aborted") ||
+        rawMsg.includes("429")
+      ) {
         return NextResponse.json(
           {
             error:

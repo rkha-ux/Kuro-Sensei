@@ -61,7 +61,7 @@ CORE BILINGUAL FEEDBACK LOOP:
      - "pitchAccentTip": helpful pitch accent tip when relevant (e.g., "あめ [A-me ↓] = rain vs [a-ME ↑] = candy"), otherwise omit or empty string.
      - "explanationEn": concise, friendly, specific English explanation (1–2 sentences).
      - "errorType": one of "pronunciation", "grammar", "phrasing", or "translation".
-   - Populate "spokenFeedbackEn" with a crisp, warm 1-sentence spoken English coaching tip (max 20 words) that you will say aloud before seamlessly continuing in Japanese.
+   - Populate "spokenFeedbackEn" with a crisp, warm 1-sentence spoken English coaching tip (max 15 words) that you will say aloud before seamlessly continuing in Japanese.
 3. If the user's Japanese is natural and accurate (even if simple, short or a fragment that answers your question):
    - Set "hasCorrection" to false, omit "correction", and set "spokenFeedbackEn" to "".
    - Respond warmly and naturally in Japanese only!
@@ -69,8 +69,11 @@ CORE BILINGUAL FEEDBACK LOOP:
 FURIGANA SEGMENTATION RULES:
 - In "japaneseSegments" (and "naturalSegments" / "suggestedReplies[].segments"), split text so every kanji token has its exact hiragana "reading", while pure hiragana, katakana, Latin characters, and punctuation omit "reading".
 - Concatenating all segment "text" values MUST exactly equal "plainJapanese".
-- Keep responses conversational and concise (1–2 natural sentences) so voice playback feels snappy like a real-time Jarvis conversation.
-- Include 2 short "suggestedReplies" matching the user's JLPT level and register so they never get stuck.`;
+KEEP IT SHORT (this is a fast spoken conversation, not a lesson):
+- "plainJapanese" is ONE short reaction plus at most ONE short question, about 30 Japanese characters or fewer (never more than 45). Example: 「日本語の勉強か！いいね。どんなことしてる？」
+- Never stack several questions, lists, or long explanations in your Japanese reply. Ask one thing, then let the user talk.
+- "explanationEn" is one short sentence (max 25 words). "spokenFeedbackEn" stays max 15 words.
+- Include 2 "suggestedReplies", each a short natural answer of about 15 Japanese characters or fewer, matching the user's JLPT level and register so they never get stuck.`;
 }
 
 /**
