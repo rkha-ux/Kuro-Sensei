@@ -30,6 +30,17 @@ import { FuriganaText } from "./FuriganaText";
 import { CorrectionCard } from "./CorrectionCard";
 import { ControlSidebar, SettingsButton } from "./ControlSidebar";
 import { KuroMark } from "./KuroMark";
+import { HistoryButton, HistoryPanel } from "./HistoryPanel";
+import {
+  hasUserTurn,
+  loadChats,
+  newChatId,
+  saveChats,
+  titleFromMessages,
+  type SavedChat,
+} from "@/lib/chatHistory";
+
+const HISTORY_OPEN_KEY = "kuro.historyOpen";
 
 function createGreetingMessage(
   topicId: string,
@@ -69,6 +80,15 @@ export function KuroApp() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Chat history: saved conversations, the one on screen, and the panel's open state
+  const [chats, setChats] = useState<SavedChat[]>([]);
+  const [chatsLoaded, setChatsLoaded] = useState(false);
+  const [chatId, setChatId] = useState<string>("chat-initial");
+  const [historyMobileOpen, setHistoryMobileOpen] = useState(false);
+  const [historyDesktopOpen, setHistoryDesktopOpen] = useState(true);
+  const chatIdRef = useRef(chatId);
+  chatIdRef.current = chatId;
+
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const messagesRef = useRef(messages);
   const settingsRef = useRef(settings);
@@ -85,15 +105,68 @@ export function KuroApp() {
       .catch(() => {});
   }, []);
 
-  // Escape closes the settings sheet
+  // Escape closes the settings sheet or the history drawer
   useEffect(() => {
-    if (!sidebarOpen) return;
+    if (!sidebarOpen && !historyMobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSidebarOpen(false);
+      if (e.key !== "Escape") return;
+      setSidebarOpen(false);
+      setHistoryMobileOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sidebarOpen]);
+  }, [sidebarOpen, historyMobileOpen]);
+
+  // Load saved chats and the sidebar preference once, in the browser
+  useEffect(() => {
+    setChats(loadChats());
+    setChatId(newChatId());
+    try {
+      if (window.localStorage.getItem(HISTORY_OPEN_KEY) === "0") setHistoryDesktopOpen(false);
+    } catch {
+      // storage blocked: keep the default
+    }
+    setChatsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (chatsLoaded) saveChats(chats);
+  }, [chats, chatsLoaded]);
+
+  // Save the conversation on screen once the learner has said something
+  useEffect(() => {
+    if (!chatsLoaded || !hasUserTurn(messages)) return;
+    const topic =
+      TOPIC_SCENARIOS.find((t) => t.id === settings.topicId) ?? TOPIC_SCENARIOS[0];
+    const fallbackTitle = settings.customTopic.trim() || topic.title;
+    const lastTime = Math.max(...messages.map((m) => m.timestamp || 0)) || Date.now();
+    setChats((prev) => {
+      const existing = prev.find((c) => c.id === chatId);
+      const updated: SavedChat = {
+        id: chatId,
+        title: existing?.titleLocked
+          ? existing.title
+          : titleFromMessages(messages, fallbackTitle),
+        titleLocked: existing?.titleLocked,
+        topicId: settings.topicId,
+        customTopic: settings.customTopic,
+        register: settings.register,
+        jlptLevel: settings.jlptLevel,
+        createdAt: existing?.createdAt ?? Date.now(),
+        updatedAt: lastTime,
+        messages,
+      };
+      return [updated, ...prev.filter((c) => c.id !== chatId)];
+    });
+  }, [
+    chatsLoaded,
+    messages,
+    chatId,
+    settings.topicId,
+    settings.customTopic,
+    settings.register,
+    settings.jlptLevel,
+  ]);
 
   // Auto-scroll transcript
   useEffect(() => {
@@ -126,6 +199,7 @@ export function KuroApp() {
         inputAudioUsed: hasAudio,
       };
 
+      const sentChatId = chatIdRef.current;
       const historySnapshot = messagesRef.current.map((m) => ({
         role: m.role,
         plainText: m.plainText,
@@ -161,7 +235,11 @@ export function KuroApp() {
         }
 
         // If raw audio was sent, update the user's bubble with Gemini's exact transcription
-        if (hasAudio && data.transcribedUserSpeech?.trim()) {
+        if (
+          hasAudio &&
+          data.transcribedUserSpeech?.trim() &&
+          chatIdRef.current === sentChatId
+        ) {
           setMessages((prev) =>
             prev.map((m) =>
               m.id === userMsgId
@@ -186,6 +264,22 @@ export function KuroApp() {
           isDemo: data.isDemo,
         };
 
+        // The learner opened another chat while Kuro was thinking: file the reply under the chat it belongs to
+        if (chatIdRef.current !== sentChatId) {
+          setChats((prev) =>
+            prev.map((c) =>
+              c.id === sentChatId
+                ? {
+                    ...c,
+                    messages: [...c.messages, assistantMsg],
+                    updatedAt: assistantMsg.timestamp,
+                  }
+                : c
+            )
+          );
+          return;
+        }
+
         setMessages((prev) => [...prev, assistantMsg]);
 
         if (settingsRef.current.autoSpeak) {
@@ -194,6 +288,7 @@ export function KuroApp() {
             .catch(() => {});
         }
       } catch (err) {
+        if (chatIdRef.current !== sentChatId) return;
         setApiError(
           err instanceof Error ? err.message : "Something went wrong."
         );
@@ -249,6 +344,7 @@ export function KuroApp() {
       voiceOut.stop();
       setSettings((prev) => ({ ...prev, topicId, customTopic: "" }));
       setMessages([createGreetingMessage(topicId, settingsRef.current.register)]);
+      setChatId(newChatId());
       setRevealedTranslations({});
       setApiError(null);
     },
@@ -263,9 +359,87 @@ export function KuroApp() {
         settingsRef.current.register
       ),
     ]);
+    setChatId(newChatId());
     setRevealedTranslations({});
     setApiError(null);
+    setHistoryMobileOpen(false);
   }, [voiceOut]);
+
+  const handleOpenChat = useCallback(
+    (id: string) => {
+      setHistoryMobileOpen(false);
+      if (id === chatIdRef.current) return;
+      const chat = chats.find((c) => c.id === id);
+      if (!chat) return;
+      voiceOut.stop();
+      setSettings((prev) => ({
+        ...prev,
+        topicId: chat.topicId,
+        customTopic: chat.customTopic,
+        register: chat.register,
+        jlptLevel: chat.jlptLevel,
+      }));
+      setMessages(chat.messages);
+      setChatId(chat.id);
+      setRevealedTranslations({});
+      setApiError(null);
+      setInputText("");
+    },
+    [chats, voiceOut]
+  );
+
+  const handleRenameChat = useCallback((id: string, title: string) => {
+    setChats((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, title, titleLocked: true } : c))
+    );
+  }, []);
+
+  const handleDeleteChat = useCallback(
+    (id: string) => {
+      setChats((prev) => prev.filter((c) => c.id !== id));
+      if (id === chatIdRef.current) {
+        voiceOut.stop();
+        setMessages([
+          createGreetingMessage(
+            settingsRef.current.topicId,
+            settingsRef.current.register
+          ),
+        ]);
+        setChatId(newChatId());
+        setRevealedTranslations({});
+        setApiError(null);
+      }
+    },
+    [voiceOut]
+  );
+
+  const toggleHistory = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setHistoryDesktopOpen((open) => {
+        try {
+          window.localStorage.setItem(HISTORY_OPEN_KEY, open ? "0" : "1");
+        } catch {
+          // storage blocked: the choice lasts until reload
+        }
+        return !open;
+      });
+    } else {
+      setHistoryMobileOpen((open) => !open);
+    }
+  }, []);
+
+  const closeHistory = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setHistoryDesktopOpen(false);
+      try {
+        window.localStorage.setItem(HISTORY_OPEN_KEY, "0");
+      } catch {
+        // storage blocked
+      }
+    } else {
+      setHistoryMobileOpen(false);
+    }
+  }, []);
 
   const handleOrbClick = () => {
     if (voiceOut.isSpeaking) {
@@ -327,7 +501,7 @@ export function KuroApp() {
 
   /* toggles in the top bar: on = one step lighter and ink, off = faint; no accent on chrome */
   const toggleClass = (on: boolean) =>
-    `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+    `inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors ${
       on ? "bg-raised text-ink" : "text-faint hover:text-ink"
     }`;
 
@@ -337,14 +511,36 @@ export function KuroApp() {
   const COLUMN = "mx-auto w-full max-w-[1168px] px-4 sm:px-6";
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-ground text-ink">
+    <div className="flex h-dvh overflow-hidden bg-ground text-ink">
+      {/* Chat history: a sidebar from 1024px, a drawer below */}
+      <HistoryPanel
+        chats={chats}
+        activeId={chatId}
+        mobileOpen={historyMobileOpen}
+        desktopOpen={historyDesktopOpen}
+        onClose={closeHistory}
+        onNew={handleResetConversation}
+        onOpen={handleOpenChat}
+        onRename={handleRenameChat}
+        onDelete={handleDeleteChat}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
       {/* Top bar: the product on the column's left edge, reading aids and settings on its right edge */}
       <header className="shrink-0">
         <div className={`${COLUMN} flex h-12 items-center justify-between gap-3`}>
-          <a href="/" className="flex items-center gap-2.5" aria-label="Kuro home">
-            <KuroMark />
-            <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Kuro</span>
-          </a>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className={historyDesktopOpen ? "lg:hidden" : ""}>
+              <HistoryButton
+                onClick={toggleHistory}
+                open={historyMobileOpen}
+              />
+            </span>
+            <a href="/" className="flex items-center gap-2.5" aria-label="Kuro home">
+              <KuroMark />
+              <span className="hidden text-[15px] font-semibold tracking-[-0.01em] text-ink sm:inline">Kuro</span>
+            </a>
+          </div>
 
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 rounded-full bg-surface p-1">
@@ -735,6 +931,7 @@ export function KuroApp() {
           </button>
         </form>
       </footer>
+      </div>
     </div>
   );
 }

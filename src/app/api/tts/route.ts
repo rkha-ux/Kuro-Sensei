@@ -18,38 +18,6 @@ interface TtsRequestBody {
   speed: number;
 }
 
-/**
- * Wraps raw 16-bit PCM (24kHz mono, from Gemini TTS) into a standard WAV buffer
- * so HTMLAudioElement and Web Audio API decodeAudioData can play it cleanly.
- */
-function pcmToWav(
-  pcmData: Buffer,
-  sampleRate = 24000,
-  numChannels = 1,
-  bitsPerSample = 16
-): Buffer {
-  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
-  const blockAlign = (numChannels * bitsPerSample) / 8;
-  const dataSize = pcmData.length;
-  const header = Buffer.alloc(44);
-
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + dataSize, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16); // Subchunk1Size (PCM)
-  header.writeUInt16LE(1, 20); // AudioFormat (1 = PCM)
-  header.writeUInt16LE(numChannels, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(byteRate, 28);
-  header.writeUInt16LE(blockAlign, 32);
-  header.writeUInt16LE(bitsPerSample, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(dataSize, 40);
-
-  return Buffer.concat([header, pcmData]);
-}
-
 async function synthesizeVoicevox(
   text: string,
   presetId: VoicePresetId,
@@ -61,7 +29,7 @@ async function synthesizeVoicevox(
   if (
     voicevoxCache &&
     !voicevoxCache.available &&
-    Date.now() - voicevoxCache.checkedAt < 30_000
+    Date.now() - voicevoxCache.checkedAt < 5 * 60_000
   ) {
     return null;
   }
@@ -161,8 +129,7 @@ async function synthesizeElevenLabs(
 
 async function synthesizeGeminiTts(
   text: string,
-  presetId: VoicePresetId,
-  lang: "ja" | "en"
+  presetId: VoicePresetId
 ): Promise<Response | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === "your_gemini_api_key_here") return null;
@@ -171,83 +138,127 @@ async function synthesizeGeminiTts(
   const preset = VOICE_PRESETS[presetId] ?? VOICE_PRESETS.senpai;
   const ai = new GoogleGenAI({ apiKey });
   const primaryTtsModel =
-    process.env.GEMINI_TTS_MODEL?.trim() || "gemini-3.8-flash-tts";
-  const ttsModels = cachedGeminiTtsModel
-    ? [cachedGeminiTtsModel]
-    : Array.from(
-        new Set([
-          primaryTtsModel,
-          "gemini-3.8-flash-tts",
-          "gemini-3.1-flash-tts-preview",
-        ])
-      );
+    process.env.GEMINI_TTS_MODEL?.trim() || "gemini-3.8-flash-lite-tts";
+  // Lite TTS streams its first audio in ~0.5s; the others take ~1.5-3s before any sound.
+  const ttsModels = Array.from(
+    new Set([
+      ...(cachedGeminiTtsModel ? [cachedGeminiTtsModel] : []),
+      primaryTtsModel,
+      "gemini-3.8-flash-lite-tts",
+      "gemini-3.1-flash-tts-preview",
+      "gemini-3.8-flash-tts",
+    ])
+  );
 
-  const styleDirective =
-    presetId === "genki"
-      ? "Energetic anime warmth"
-      : presetId === "mascot"
-        ? "Playful anime mascot"
-        : "Calm anime senpai";
-
-  const prompt = `${styleDirective}: ${text}`;
-
-  let response;
+  // Shortest wait Google asked for among models that are out of quota (free tier: 10 voice requests per day per model)
+  let quotaRetryMs: number | null = null;
   for (const ttsModel of ttsModels) {
     try {
-      response = await ai.models.generateContent({
+      // Send only the line to speak. A style label in front ("Calm anime senpai: ...") was read out loud
+      // before every reply; each preset already has its own Gemini voice, which carries the character.
+      const stream = await ai.models.generateContentStream({
         model: ttsModel,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: "user", parts: [{ text }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: preset.geminiVoiceName,
-              },
+              prebuiltVoiceConfig: { voiceName: preset.geminiVoiceName },
             },
           },
+          abortSignal: AbortSignal.timeout(20_000),
         },
       });
+      const iterator = stream[Symbol.asyncIterator]();
+
+      // Wait for the first audio chunk here, so a failing model still falls through to the next one
+      let first: { data: Buffer; mime: string } | null = null;
+      while (!first) {
+        const { value, done } = await iterator.next();
+        if (done) break;
+        const inline = value.candidates?.[0]?.content?.parts?.find(
+          (p) => p.inlineData?.data
+        )?.inlineData;
+        if (inline?.data) {
+          first = {
+            data: Buffer.from(inline.data, "base64"),
+            mime: inline.mimeType || "audio/L16;rate=24000",
+          };
+        }
+      }
+      if (!first) continue;
       cachedGeminiTtsModel = ttsModel;
-      break;
-    } catch {
-      cachedGeminiTtsModel = null;
+
+      const rateMatch = first.mime.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+      const mimeLower = first.mime.toLowerCase();
+      const isPcm = mimeLower.includes("l16") || mimeLower.includes("pcm");
+
+      if (!isPcm) {
+        // Not raw PCM: collect it all and send it as one file
+        const parts = [first.data];
+        for (let r = await iterator.next(); !r.done; r = await iterator.next()) {
+          const d = r.value.candidates?.[0]?.content?.parts?.find(
+            (p) => p.inlineData?.data
+          )?.inlineData?.data;
+          if (d) parts.push(Buffer.from(d, "base64"));
+        }
+        return new Response(new Uint8Array(Buffer.concat(parts)), {
+          headers: { "Content-Type": first.mime, "X-TTS-Engine": "gemini" },
+        });
+      }
+
+      // Raw 16-bit PCM: pass chunks straight through so the browser can start playing right away
+      const firstChunk = first.data;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(firstChunk));
+        },
+        async pull(controller) {
+          try {
+            const { value, done } = await iterator.next();
+            if (done) {
+              controller.close();
+              return;
+            }
+            const d = value.candidates?.[0]?.content?.parts?.find(
+              (p) => p.inlineData?.data
+            )?.inlineData?.data;
+            if (d) controller.enqueue(new Uint8Array(Buffer.from(d, "base64")));
+          } catch (err) {
+            controller.error(err);
+          }
+        },
+        async cancel() {
+          await iterator.return?.(undefined);
+        },
+      });
+      return new Response(body, {
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-TTS-Engine": "gemini",
+          "X-TTS-Format": `pcm16;rate=${sampleRate}`,
+          "Cache-Control": "no-store",
+        },
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[/api/tts] ${ttsModel} failed:`, msg.replace(/\s+/g, " ").slice(0, 200));
+      if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
+        const retrySec = Number(msg.match(/retryDelay\W+(\d+)s/)?.[1]) || 20;
+        quotaRetryMs = Math.min(quotaRetryMs ?? Infinity, retrySec * 1000);
+      }
+      if (cachedGeminiTtsModel === ttsModel) cachedGeminiTtsModel = null;
       continue;
     }
   }
-  if (!response) {
-    // Back off briefly if Gemini TTS is unavailable so browser TTS responds instantly
-    geminiTtsUnavailableUntil = Date.now() + 20_000;
-    return null;
+
+  // Only stop trying Gemini voice for a while when it is out of quota. One odd failure (a line the model
+  // refused, a network blip) should not switch every reply after it to the browser voice.
+  if (quotaRetryMs !== null) {
+    geminiTtsUnavailableUntil = Date.now() + Math.min(quotaRetryMs, 60 * 60_000);
   }
-
-  const part = response.candidates?.[0]?.content?.parts?.find(
-    (p) => p.inlineData?.data
-  );
-  const inlineData = part?.inlineData;
-  if (!inlineData?.data) return null;
-
-  const rawBuf = Buffer.from(inlineData.data, "base64");
-  const mime = inlineData.mimeType || "audio/L16;rate=24000";
-
-  if (mime.includes("L16") || mime.includes("pcm")) {
-    const rateMatch = mime.match(/rate=(\d+)/);
-    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-    const wav = pcmToWav(rawBuf, sampleRate);
-    return new Response(new Uint8Array(wav), {
-      headers: {
-        "Content-Type": "audio/wav",
-        "X-TTS-Engine": "gemini",
-      },
-    });
-  }
-
-  return new Response(new Uint8Array(rawBuf), {
-    headers: {
-      "Content-Type": mime,
-      "X-TTS-Engine": "gemini",
-    },
-  });
+  return null;
 }
 
 export async function POST(req: NextRequest) {
@@ -288,7 +299,7 @@ export async function POST(req: NextRequest) {
         } else if (candidate === "elevenlabs") {
           res = await synthesizeElevenLabs(text, preset);
         } else if (candidate === "gemini") {
-          res = await synthesizeGeminiTts(text, preset, lang);
+          res = await synthesizeGeminiTts(text, preset);
         }
         if (res) return res;
       } catch (err) {

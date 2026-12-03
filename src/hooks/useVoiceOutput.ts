@@ -21,6 +21,8 @@ export function useVoiceOutput({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  // Sources scheduled while a streamed reply is still arriving
+  const streamSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const freqDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const syntheticSpeakingRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -66,6 +68,15 @@ export function useVoiceOutput({
       }
       sourceRef.current = null;
     }
+    streamSourcesRef.current.forEach((s) => {
+      try {
+        s.stop();
+        s.disconnect();
+      } catch {
+        // already stopped
+      }
+    });
+    streamSourcesRef.current.clear();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -149,7 +160,7 @@ export function useVoiceOutput({
       lang: "ja" | "en",
       speedVal: number,
       signal: AbortSignal
-    ): Promise<{ buffer: ArrayBuffer; usedEngine: string } | null> => {
+    ): Promise<{ response: Response; usedEngine: string } | null> => {
       if (engine === "browser") return null;
       try {
         const res = await fetch("/api/tts", {
@@ -166,13 +177,88 @@ export function useVoiceOutput({
         });
         if (!res.ok) return null;
         const usedEngine = res.headers.get("X-TTS-Engine") || engine;
-        const buffer = await res.arrayBuffer();
-        return { buffer, usedEngine };
+        return { response: res, usedEngine };
       } catch {
         return null;
       }
     },
     [engine, preset]
+  );
+
+  /**
+   * Plays raw 16-bit little-endian PCM while it downloads, so the voice starts as soon as
+   * the first ~0.2s of audio arrives instead of after the whole clip.
+   */
+  const playPcmStream = useCallback(
+    async (
+      body: ReadableStream<Uint8Array>,
+      ctx: AudioContext,
+      analyser: AnalyserNode,
+      sampleRate: number,
+      playbackRate: number,
+      token: number
+    ): Promise<void> => {
+      const reader = body.getReader();
+      const minBatch = Math.floor(sampleRate * 0.2);
+      let pending: number[] = [];
+      let carry: number | null = null; // odd byte left over from the previous chunk
+      let nextTime = 0;
+      let last: AudioBufferSourceNode | null = null;
+
+      const flush = () => {
+        if (!pending.length) return;
+        const buf = ctx.createBuffer(1, pending.length, sampleRate);
+        buf.getChannelData(0).set(pending);
+        pending = [];
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = playbackRate;
+        src.connect(analyser);
+        if (nextTime < ctx.currentTime + 0.02) nextTime = ctx.currentTime + 0.02;
+        src.start(nextTime);
+        nextTime += buf.duration / playbackRate;
+        streamSourcesRef.current.add(src);
+        src.onended = () => streamSourcesRef.current.delete(src);
+        last = src;
+      };
+
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (playbackTokenRef.current !== token) {
+            reader.cancel().catch(() => {});
+            return;
+          }
+          if (done) break;
+          let bytes = value;
+          if (carry !== null) {
+            const merged = new Uint8Array(bytes.length + 1);
+            merged[0] = carry;
+            merged.set(bytes, 1);
+            bytes = merged;
+            carry = null;
+          }
+          const even = bytes.length - (bytes.length % 2);
+          if (even < bytes.length) carry = bytes[bytes.length - 1];
+          const view = new DataView(bytes.buffer, bytes.byteOffset, even);
+          for (let i = 0; i < even; i += 2) {
+            pending.push(view.getInt16(i, true) / 32768);
+          }
+          if (pending.length >= minBatch) flush();
+        }
+        flush();
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+        throw err;
+      }
+
+      const tail = last as AudioBufferSourceNode | null;
+      if (!tail || playbackTokenRef.current !== token) return;
+      await new Promise<void>((resolve) => {
+        tail.addEventListener("ended", () => resolve(), { once: true });
+      });
+    },
+    []
   );
 
   const playPreparedSegment = useCallback(
@@ -181,7 +267,7 @@ export function useVoiceOutput({
       lang: "ja" | "en",
       speedVal: number,
       token: number,
-      prefetched?: Promise<{ buffer: ArrayBuffer; usedEngine: string } | null>
+      prefetched?: Promise<{ response: Response; usedEngine: string } | null>
     ): Promise<void> => {
       const cleaned = text.trim();
       if (!cleaned || playbackTokenRef.current !== token) return;
@@ -215,7 +301,23 @@ export function useVoiceOutput({
           return;
         }
 
-        const audioBuffer = await ctx.decodeAudioData(result.buffer.slice(0));
+        const pcmFormat = result.response.headers.get("X-TTS-Format");
+        if (pcmFormat?.startsWith("pcm16") && result.response.body) {
+          const rate = Number(pcmFormat.match(/rate=(\d+)/)?.[1]) || 24000;
+          await playPcmStream(
+            result.response.body,
+            ctx,
+            analyser,
+            rate,
+            Math.min(1.35, Math.max(0.7, speedVal)),
+            token
+          );
+          return;
+        }
+
+        const audioBuffer = await ctx.decodeAudioData(
+          await result.response.arrayBuffer()
+        );
         if (playbackTokenRef.current !== token) return;
 
         await new Promise<void>((resolve) => {
@@ -242,7 +344,7 @@ export function useVoiceOutput({
         }
       }
     },
-    [engine, ensureAudioContext, fetchTtsAudio, speakWithBrowser]
+    [engine, ensureAudioContext, fetchTtsAudio, playPcmStream, speakWithBrowser]
   );
 
   const speakTurn = useCallback(
@@ -310,7 +412,11 @@ export function useVoiceOutput({
    * Returns normalized 0..1 audio amplitude for the Jarvis visualizer.
    */
   const getOutputLevel = useCallback((): number => {
-    if (sourceRef.current && analyserRef.current && freqDataRef.current) {
+    if (
+      (sourceRef.current || streamSourcesRef.current.size > 0) &&
+      analyserRef.current &&
+      freqDataRef.current
+    ) {
       analyserRef.current.getByteFrequencyData(freqDataRef.current);
       let sum = 0;
       const data = freqDataRef.current;
