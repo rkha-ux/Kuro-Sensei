@@ -93,6 +93,12 @@ export function KuroApp() {
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const messagesRef = useRef(messages);
   const settingsRef = useRef(settings);
+  // Replies are only read aloud once the learner has started voice themself (the orb, hands-free or push-to-talk).
+  // Until then, typing to Kuro stays silent; after that, voice stays on for the rest of the visit.
+  const voiceStartedRef = useRef(false);
+  const markVoiceStarted = useCallback(() => {
+    voiceStartedRef.current = true;
+  }, []);
   messagesRef.current = messages;
   settingsRef.current = settings;
 
@@ -284,7 +290,7 @@ export function KuroApp() {
 
         setMessages((prev) => [...prev, assistantMsg]);
 
-        if (settingsRef.current.autoSpeak) {
+        if (settingsRef.current.autoSpeak && voiceStartedRef.current) {
           voiceOut
             .speakTurn(data.spokenFeedbackEn, data.plainJapanese)
             .catch(() => {});
@@ -317,6 +323,7 @@ export function KuroApp() {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       e.preventDefault();
+      markVoiceStarted();
       voiceOut.stop();
       voiceIn.startManualCapture();
     };
@@ -448,6 +455,7 @@ export function KuroApp() {
       voiceOut.stop();
       return;
     }
+    markVoiceStarted();
     if (settings.inputMode === "jarvis") {
       voiceIn.toggleJarvis();
     } else if (voiceIn.isListening) {
@@ -702,7 +710,10 @@ export function KuroApp() {
             {settings.inputMode === "jarvis" ? (
               <button
                 type="button"
-                onClick={voiceIn.toggleJarvis}
+                onClick={() => {
+                  markVoiceStarted();
+                  voiceIn.toggleJarvis();
+                }}
                 className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,transform] active:translate-y-px ${
                   voiceIn.jarvisArmed
                     ? "bg-raised text-ink hover:bg-control"
@@ -720,6 +731,7 @@ export function KuroApp() {
               <button
                 type="button"
                 onMouseDown={() => {
+                  markVoiceStarted();
                   voiceOut.stop();
                   voiceIn.startManualCapture();
                 }}
@@ -729,6 +741,7 @@ export function KuroApp() {
                 }}
                 onTouchStart={(e) => {
                   e.preventDefault();
+                  markVoiceStarted();
                   voiceOut.stop();
                   voiceIn.startManualCapture();
                 }}

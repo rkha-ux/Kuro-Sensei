@@ -1,0 +1,12 @@
+# Never upload secrets
+.env
+.env.local
+.env*.local
+# Local tooling, build output and design files the site doesn't need
+.claude/
+.taste-skill/
+.next/
+node_modules/
+shots/
+brand/
+*.tsbuildinfo
