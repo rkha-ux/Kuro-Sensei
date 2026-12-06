@@ -13,7 +13,7 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { KuroMark } from "@/components/KuroMark";
+import { ChottoMark } from "@/components/ChottoMark";
 import { AppNav } from "@/components/AppNav";
 import { useReadAloud } from "@/hooks/useReadAloud";
 import { useVoiceOutput } from "@/hooks/useVoiceOutput";
@@ -88,12 +88,12 @@ export function ReadingPractice() {
   // Remember the learner's level and topic between visits
   useEffect(() => {
     try {
-      const l = localStorage.getItem("kuro.read.level") as JlptLevel | null;
-      const g = localStorage.getItem("kuro.read.genre") as ReadingGenre | "custom" | null;
+      const l = localStorage.getItem("chottobot.read.level") as JlptLevel | null;
+      const g = localStorage.getItem("chottobot.read.genre") as ReadingGenre | "custom" | null;
       if (l && LEVELS.includes(l)) setLevel(l);
       if (g && (g === "custom" || READING_GENRES.some((x) => x.id === g))) setGenre(g);
-      setCustomTopic(localStorage.getItem("kuro.read.custom") ?? "");
-      const recent = JSON.parse(localStorage.getItem("kuro.read.recentTopics") ?? "[]");
+      setCustomTopic(localStorage.getItem("chottobot.read.custom") ?? "");
+      const recent = JSON.parse(localStorage.getItem("chottobot.read.recentTopics") ?? "[]");
       if (Array.isArray(recent)) setRecentTopics(recent.filter((t) => typeof t === "string").slice(0, 5));
     } catch {
       /* storage blocked */
@@ -101,10 +101,10 @@ export function ReadingPractice() {
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem("kuro.read.level", level);
-      localStorage.setItem("kuro.read.genre", genre);
-      localStorage.setItem("kuro.read.custom", customTopic);
-      localStorage.setItem("kuro.read.recentTopics", JSON.stringify(recentTopics));
+      localStorage.setItem("chottobot.read.level", level);
+      localStorage.setItem("chottobot.read.genre", genre);
+      localStorage.setItem("chottobot.read.custom", customTopic);
+      localStorage.setItem("chottobot.read.recentTopics", JSON.stringify(recentTopics));
     } catch {
       /* storage blocked */
     }
@@ -158,7 +158,7 @@ export function ReadingPractice() {
         );
       resetForPassage(data.passage);
     } catch {
-      setNotice("Couldn't reach Kuro, so this is a ready-made passage.");
+      setNotice("Couldn't reach ChottoBot, so this is a ready-made passage.");
       resetForPassage(samplePassage(level));
     } finally {
       setLoading(false);
@@ -223,9 +223,9 @@ export function ReadingPractice() {
       <header className="sticky top-0 z-20 shrink-0 bg-ground">
         <div className={`${COLUMN} flex h-14 items-center justify-between gap-3`}>
           <div className="flex min-w-0 items-center gap-3">
-            <a href="/" className="flex items-center gap-2.5" aria-label="Kuro home">
-              <KuroMark />
-              <span className="hidden text-[15px] font-semibold tracking-[-0.01em] text-ink sm:inline">Kuro</span>
+            <a href="/" className="flex items-center gap-2.5" aria-label="ChottoBot home">
+              <ChottoMark />
+              <span className="hidden text-[15px] font-semibold tracking-[-0.01em] text-ink sm:inline">ChottoBot</span>
             </a>
             <AppNav current="read" />
           </div>
@@ -467,8 +467,8 @@ export function ReadingPractice() {
 function EmptyState({ level, onSample }: { level: JlptLevel; onSample: () => void }) {
   const steps = [
     { n: "1", t: "Read", d: "A short passage at your level, with furigana you can hide." },
-    { n: "2", t: "Read it aloud", d: "Kuro listens and marks each word you said clearly, nearly or missed." },
-    { n: "3", t: "Answer", d: "Three choice questions, then a short answer in Japanese that Kuro marks." },
+    { n: "2", t: "Read it aloud", d: "ChottoBot listens and marks each word you said clearly, nearly or missed." },
+    { n: "3", t: "Answer", d: "Three choice questions, then a short answer in Japanese that ChottoBot marks." },
   ];
   return (
     <div className="mt-5 rounded-[20px] bg-surface p-5 sm:p-8">
@@ -746,12 +746,12 @@ function ReadAloudPanel({
         </p>
       )}
       {heardNothing && !listening && (
-        <p className="mt-4 text-sm text-muted">Kuro didn&rsquo;t hear any Japanese. Check the mic and try again.</p>
+        <p className="mt-4 text-sm text-muted">ChottoBot didn&rsquo;t hear any Japanese. Check the mic and try again.</p>
       )}
       {(unsupported || errorMsg) && (
         <p className="mt-4 flex items-start gap-2 rounded-2xl bg-negative-bg px-3 py-2 text-[13px] text-negative">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-          {unsupported ? "This browser has no speech recognition. Open Kuro in Chrome or Edge to be scored." : errorMsg}
+          {unsupported ? "This browser has no speech recognition. Open ChottoBot in Chrome or Edge to be scored." : errorMsg}
         </p>
       )}
 
@@ -915,7 +915,7 @@ function QuizStage({
       setGrades(data.grades ?? null);
       if (data.notice === "fallback") setGradeNotice("Gemini was busy, so the short answers got a rough mark only.");
     } catch {
-      setGradeNotice("Couldn't reach Kuro to mark the short answers.");
+      setGradeNotice("Couldn't reach ChottoBot to mark the short answers.");
     } finally {
       setGrading(false);
       requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -1064,7 +1064,7 @@ function QuizStage({
                     <div className="mt-2 space-y-2 rounded-2xl bg-raised p-4 text-sm">
                       {grading ? (
                         <p className="inline-flex items-center gap-2 text-muted">
-                          <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} /> Kuro is marking this
+                          <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} /> ChottoBot is marking this
                         </p>
                       ) : g ? (
                         <>

@@ -1,5 +1,5 @@
-import { KuroApp } from "@/components/KuroApp";
+import { ChottoApp } from "@/components/ChottoApp";
 
 export default function HomePage() {
-  return <KuroApp />;
+  return <ChottoApp />;
 }

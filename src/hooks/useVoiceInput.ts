@@ -35,7 +35,7 @@ export interface VoiceSubmission {
 interface UseVoiceInputOptions {
   mode: InputMode;
   language: SttLanguage;
-  paused: boolean; // true while Kuro is speaking or thinking
+  paused: boolean; // true while ChottoBot is speaking or thinking
   onSubmit: (submission: VoiceSubmission) => void;
 }
 
@@ -337,7 +337,7 @@ export function useVoiceInput({
     });
   }, []);
 
-  // Auto-pause / resume in Hands-Free Jarvis mode when Kuro speaks or thinks
+  // Auto-pause / resume in Hands-Free Jarvis mode when ChottoBot speaks or thinks
   useEffect(() => {
     if (mode !== "jarvis") {
       setJarvisArmed(false);

@@ -23,9 +23,9 @@ const mono = Geist_Mono({ // taste-skill-ignore: literal code only (env var name
 });
 
 export const metadata: Metadata = {
-  title: "KURO · Japanese conversation tutor",
+  title: "ChottoBot · Japanese conversation tutor",
   description:
-    "Practice spoken Japanese at your JLPT level. Kuro talks back, shows furigana, and explains your grammar and pronunciation mistakes in English.",
+    "Practice spoken Japanese at your JLPT level. ChottoBot talks back, shows furigana, and explains your grammar and pronunciation mistakes in English.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -51,6 +51,13 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-ground text-ink antialiased selection:bg-accent/30 selection:text-ink"
       >
+        {/* Saved chats and settings used to live under "kuro.*" keys; copy them over once so nothing is lost after the rename. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("kuro.")===0){var n="chottobot."+k.slice(5);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k))}}}catch(e){}',
+          }}
+        />
         {children}
       </body>
     </html>

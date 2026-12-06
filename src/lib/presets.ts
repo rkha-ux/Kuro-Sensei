@@ -9,8 +9,8 @@ import type {
 export const VOICE_PRESETS: Record<VoicePresetId, VoicePreset> = {
   senpai: {
     id: "senpai",
-    name: "Kuro Senpai",
-    jpName: "クロ先輩",
+    name: "Chotto Senpai",
+    jpName: "チョット先輩",
     role: "Calm / Cool Mentor",
     description:
       "Calm and precise. Gives clear, encouraging feedback.",
@@ -109,28 +109,28 @@ export const TOPIC_SCENARIOS: TopicScenario[] = [
     scenarioPrompt:
       "Open-ended free conversation. Follow the user's lead naturally and ask engaging follow-up questions.",
     greetingCasual: {
-      plain: "やあ！クロだよ。今日はどんなこと話そうか？",
+      plain: "やあ！チョットボットだよ。今日はどんなこと話そうか？",
       segments: [
-        { text: "やあ！クロだよ。" },
+        { text: "やあ！チョットボットだよ。" },
         { text: "今日", reading: "きょう" },
         { text: "はどんなこと" },
         { text: "話", reading: "はな" },
         { text: "そうか？" },
       ],
-      romaji: "Yaa! Kuro da yo. Kyou wa donna koto hanasou ka?",
-      english: "Hey! I'm Kuro. What should we talk about today?",
+      romaji: "Yaa! Chottobotto da yo. Kyou wa donna koto hanasou ka?",
+      english: "Hey! I'm ChottoBot. What should we talk about today?",
     },
     greetingFormal: {
-      plain: "こんにちは、クロです。今日はどのようなお話をしましょうか？",
+      plain: "こんにちは、チョットボットです。今日はどのようなお話をしましょうか？",
       segments: [
-        { text: "こんにちは、クロです。" },
+        { text: "こんにちは、チョットボットです。" },
         { text: "今日", reading: "きょう" },
         { text: "はどのようなお" },
         { text: "話", reading: "はなし" },
         { text: "をしましょうか？" },
       ],
-      romaji: "Konnichiwa, Kuro desu. Kyou wa dono you na ohanashi o shimashou ka?",
-      english: "Hello, I'm Kuro. What would you like to talk about today?",
+      romaji: "Konnichiwa, Chottobotto desu. Kyou wa dono you na ohanashi o shimashou ka?",
+      english: "Hello, I'm ChottoBot. What would you like to talk about today?",
     },
   },
   {

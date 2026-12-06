@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Kuro tutor — app style "true-black-flat", shell "No sidebar" (taste-skill draw.mjs --app, kind creator, screen
-   detail, seed 1875806386). Face: Kuro's latest line leads at 24px with bronze furigana. Brand kept from the
+/* ChottoBot tutor — app style "true-black-flat", shell "No sidebar" (taste-skill draw.mjs --app, kind creator, screen
+   detail, seed 1875806386). Face: ChottoBot's latest line leads at 24px with bronze furigana. Brand kept from the
    landing page: ground #111, panels #1c1c1c, ink #f2f2f2, bronze #a08672 as the one data hue, Geist (mono only for literal code).
    The move: elevation by lightness alone (ground #111, panel #1c1c1c, nested #2a2a2a), no borders or shadows on
    panels, the active item marked by brightness, the primary an inverted white pill. Colour only on data: the orb,

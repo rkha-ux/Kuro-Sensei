@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     );
 
     const c = body.correction;
-    const systemInstruction = `You are Kuro (クロ), a friendly, sharp Japanese tutor answering a side follow-up question in a dedicated English Q&A box so you DO NOT disrupt the user's main Japanese conversation.
+    const systemInstruction = `You are ChottoBot (チョットボット), a friendly, sharp Japanese tutor answering a side follow-up question in a dedicated English Q&A box so you DO NOT disrupt the user's main Japanese conversation.
 
 STRICT RULES:
 - Respond FULLY in clear, natural, encouraging English.

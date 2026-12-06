@@ -3,12 +3,9 @@
 import { useEffect, useRef } from "react";
 import type { TutorMood } from "@/lib/types";
 
-// Same geometry as KuroMark (small-size cut), as one path for the canvas
-const KURO_MARK_D =
-  "M128 14a78 78 0 1 1 0 156a78 78 0 1 1 0-156zm0 50a28 28 0 1 0 0 56a28 28 0 1 0 0-56z" +
-  "M68 206a20 20 0 1 1-40 0a20 20 0 1 1 40 0zM122 228a20 20 0 1 1-40 0a20 20 0 1 1 40 0z" +
-  "M174 228a20 20 0 1 1-40 0a20 20 0 1 1 40 0zM228 206a20 20 0 1 1-40 0a20 20 0 1 1 40 0z";
-const KURO_MARK: Path2D | null = typeof Path2D === "undefined" ? null : new Path2D(KURO_MARK_D);
+// Same geometry as ChottoMark (small-size cut): the ち line is stroked, the eye filled
+const CHOTTO_MARK_D = "M52 82H184M122 42L104 138M104 138C136 110 204 108 204 162C204 210 148 222 100 204";
+const CHOTTO_MARK: Path2D | null = typeof Path2D === "undefined" ? null : new Path2D(CHOTTO_MARK_D);
 
 export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -76,7 +73,7 @@ export function JarvisOrb({
 
       ctx.clearRect(0, 0, size, size);
 
-      // Colour follows who is talking: Kuro in the brand bronze, you in ink, thinking in grey.
+      // Colour follows who is talking: ChottoBot in the brand bronze, you in ink, thinking in grey.
       // Flat strokes only: no glow or gradient halo (app style "true-black-flat").
       let primary = "#4a4a4a"; // idle ring
       let secondary = "#4a4a4a";
@@ -171,13 +168,20 @@ export function JarvisOrb({
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // 6. Kuro's mark at the core: the ring with the four dots of 黒 beneath it (small-size cut, 256-unit box)
+      // 6. ChottoBot's mark at the core: the ち with an eye in its bowl (small-size cut, 256-unit box)
       const markPx = size * 0.2;
       ctx.save();
       ctx.translate(cx - markPx / 2, cy - markPx / 2 + markPx * 0.02);
       ctx.scale(markPx / 256, markPx / 256);
+      ctx.strokeStyle = "#a08672";
       ctx.fillStyle = "#a08672";
-      if (KURO_MARK) ctx.fill(KURO_MARK, "evenodd");
+      ctx.lineWidth = 32;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (CHOTTO_MARK) ctx.stroke(CHOTTO_MARK);
+      ctx.beginPath();
+      ctx.arc(164, 160, 19, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       animId = requestAnimationFrame(draw);

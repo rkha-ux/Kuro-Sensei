@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><g fill="#000">
-<path fill-rule="evenodd" d="M72 16h112a40 40 0 0 1 40 40v72a40 40 0 0 1-40 40H72a40 40 0 0 1-40-40V56a40 40 0 0 1 40-40zM68 38a14 14 0 0 0-14 14v30h64V38zm70 0v44h64V52a14 14 0 0 0-14-14zM54 102v30a14 14 0 0 0 14 14h50v-44zm84 0v44h50a14 14 0 0 0 14-14v-30z"/>
-<circle cx="62" cy="212" r="14"/><circle cx="106" cy="212" r="14"/><circle cx="150" cy="212" r="14"/><circle cx="194" cy="212" r="14"/>
-</g></svg>

@@ -91,7 +91,7 @@ export function HistoryPanel({
       )}
 
       <aside
-        id="kuro-history"
+        id="chotto-history"
         aria-label="Chat history"
         className={`fixed inset-y-0 left-0 z-40 flex w-[min(85vw,300px)] flex-col bg-surface transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-[272px] lg:shrink-0 lg:translate-x-0 lg:transition-none ${
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
@@ -148,7 +148,7 @@ export function HistoryPanel({
           {chats.length === 0 ? (
             <div className="px-1 pt-2 text-sm leading-relaxed text-faint">
               <p className="text-muted">No saved chats yet.</p>
-              <p className="mt-1">Send Kuro a message and the conversation is saved here, on this device.</p>
+              <p className="mt-1">Send ChottoBot a message and the conversation is saved here, on this device.</p>
             </div>
           ) : groups.length === 0 ? (
             <p className="px-1 pt-2 text-sm text-faint">No chats match “{query.trim()}”.</p>
@@ -289,7 +289,7 @@ export function HistoryButton({ onClick, open }: { onClick: () => void; open: bo
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      aria-controls="kuro-history"
+      aria-controls="chotto-history"
       aria-label={open ? "Hide chat history" : "Show chat history"}
       title="Chat history"
       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink sm:h-9 sm:w-9"

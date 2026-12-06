@@ -82,7 +82,7 @@ export function ControlSidebar({
       )}
 
       <aside
-        id="kuro-settings"
+        id="chotto-settings"
         aria-label="Settings"
         aria-hidden={!open}
         className={`fixed inset-y-0 right-0 z-40 flex w-[min(100%,380px)] flex-col border-l border-line bg-ground transition-[transform,visibility] duration-200 ${
@@ -213,7 +213,7 @@ export function ControlSidebar({
             {/* Speaking speed */}
             <div className="px-1">
               <div className="mb-1.5 flex items-center justify-between text-[13px]">
-                <label htmlFor="kuro-speed" className="text-faint">
+                <label htmlFor="chotto-speed" className="text-faint">
                   Speed
                 </label>
                 <span className="tabular-nums text-ink tabular-nums">
@@ -221,7 +221,7 @@ export function ControlSidebar({
                 </span>
               </div>
               <input
-                id="kuro-speed"
+                id="chotto-speed"
                 type="range"
                 min={0.75}
                 max={1.25}
@@ -241,11 +241,11 @@ export function ControlSidebar({
 
             {/* TTS engine */}
             <div className="px-1">
-              <label htmlFor="kuro-engine" className="mb-1.5 block text-[13px] text-faint">
+              <label htmlFor="chotto-engine" className="mb-1.5 block text-[13px] text-faint">
                 Engine
               </label>
               <select
-                id="kuro-engine"
+                id="chotto-engine"
                 value={settings.voiceEngine}
                 onChange={(e) =>
                   onUpdate({ voiceEngine: e.target.value as VoiceEngine })
@@ -312,7 +312,7 @@ export function ControlSidebar({
             </div>
             <p className="px-1 text-[13px] leading-5 text-faint">
               {settings.inputMode === "jarvis"
-                ? "Listens all the time and pauses while Kuro talks."
+                ? "Listens all the time and pauses while ChottoBot talks."
                 : settings.inputMode === "ptt"
                   ? "Hold the mic button or Space to talk. Release to send."
                   : "Sends your recording to Gemini so it can check pronunciation and pitch accent."}
@@ -360,7 +360,7 @@ export function SettingsButton({ onClick, open }: { onClick: () => void; open: b
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      aria-controls="kuro-settings"
+      aria-controls="chotto-settings"
       className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-surface sm:h-9"
     >
       <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />

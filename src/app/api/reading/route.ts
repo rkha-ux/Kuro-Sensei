@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import { Type, type Schema } from "@google/genai";
+import { apiKey, generateJson } from "@/lib/geminiJson";
 import { JLPT_GUIDELINES } from "@/lib/presets";
 import type { JlptLevel } from "@/lib/types";
 import {
@@ -20,77 +21,7 @@ export const runtime = "nodejs";
    - kana:    turn a speech transcript with kanji into hiragana for the pronunciation score
    Same model fallback as /api/chat: a per-attempt time cap, then the next lighter model. */
 
-let cachedModel: { name: string; expiresAt: number } | null = null;
-const noThinkingZero = new Set<string>();
-
 const LEVELS: JlptLevel[] = ["N5", "N4", "N3", "N2", "N1"];
-
-function apiKey(): string | null {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  return key && key !== "your_gemini_api_key_here" ? key : null;
-}
-
-async function generateJson<T>(opts: {
-  systemInstruction: string;
-  prompt: string;
-  schema: Schema;
-  temperature: number;
-  maxOutputTokens: number;
-  /** Time cap for the first model; lighter fallbacks get a little more */
-  timeoutMs: number;
-  /** Give up on every model after this long in total */
-  budgetMs: number;
-}): Promise<T> {
-  const deadline = Date.now() + opts.budgetMs;
-  const ai = new GoogleGenAI({ apiKey: apiKey()! });
-  const primary = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
-  const first = cachedModel && cachedModel.expiresAt > Date.now() ? cachedModel.name : primary;
-  const models = Array.from(
-    new Set([first, primary, "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"])
-  );
-
-  let lastError: unknown = new Error("No model answered.");
-  for (const [index, model] of models.entries()) {
-    const left = deadline - Date.now();
-    if (left < 2000) break;
-    const cap = Math.min(left, index === 0 ? opts.timeoutMs : Math.round(opts.timeoutMs * 1.4));
-    let thinkingZero = !noThinkingZero.has(model);
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await ai.models.generateContent({
-          model,
-          contents: [{ role: "user", parts: [{ text: opts.prompt }] }],
-          config: {
-            systemInstruction: opts.systemInstruction,
-            responseMimeType: "application/json",
-            responseSchema: opts.schema,
-            temperature: opts.temperature,
-            maxOutputTokens: opts.maxOutputTokens,
-            abortSignal: AbortSignal.timeout(cap),
-            ...(thinkingZero ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-          },
-        });
-        const text = res.text?.trim();
-        if (!text) throw new Error("Empty reply");
-        const parsed = JSON.parse(text) as T;
-        cachedModel = { name: model, expiresAt: Date.now() + 5 * 60_000 };
-        return parsed;
-      } catch (err) {
-        lastError = err;
-        const msg = err instanceof Error ? err.message : String(err);
-        if (thinkingZero && (msg.includes("thinking") || msg.includes("INVALID_ARGUMENT"))) {
-          thinkingZero = false;
-          noThinkingZero.add(model);
-          continue;
-        }
-        console.warn(`[/api/reading] ${model} failed:`, msg.replace(/\s+/g, " ").slice(0, 160));
-        if (cachedModel?.name === model) cachedModel = null;
-        break; // timeout, overload, quota, bad JSON: try the next model
-      }
-    }
-  }
-  throw lastError;
-}
 
 /* ---------- passage ---------- */
 
@@ -172,7 +103,7 @@ function passagePrompt(
   avoidTitle?: string,
   customTopic?: string
 ) {
-  const system = `You write JLPT reading-comprehension material (読解) for Kuro, a Japanese tutor app.
+  const system = `You write JLPT reading-comprehension material (読解) for ChottoBot, a Japanese tutor app.
 
 LEVEL: ${JLPT_GUIDELINES[level].promptRule}
 Write ${LENGTH[level]}. The passage must read as natural Japanese a native would write, not a textbook list.
@@ -325,6 +256,7 @@ export async function POST(req: NextRequest) {
     try {
       const { system, prompt } = passagePrompt(level, genre, body.avoidTitle, customTopic);
       const raw = await generateJson<RawPassage>({
+        tag: "/api/reading",
         systemInstruction: system,
         prompt,
         schema: passageSchema,
@@ -362,7 +294,8 @@ export async function POST(req: NextRequest) {
         )
         .join("\n\n");
       const out = await generateJson<{ grades: EssayGrade[] }>({
-        systemInstruction: `You are Kuro, a kind but honest Japanese tutor marking JLPT ${passage.level} reading-comprehension answers.
+        tag: "/api/reading",
+        systemInstruction: `You are ChottoBot, a kind but honest Japanese tutor marking JLPT ${passage.level} reading-comprehension answers.
 Score each answer 0-10: understanding of the passage (up to 6) and Japanese accuracy (up to 4).
 An answer in English can score at most 6. A blank answer scores 0.
 feedbackEn: at most 2 short English sentences: what was right, then the single most useful fix.
@@ -391,6 +324,7 @@ Return one grade per question, in order.`,
     if (!text.trim() || !apiKey()) return NextResponse.json({ kana: null });
     try {
       const out = await generateJson<{ kana: string }>({
+        tag: "/api/reading",
         systemInstruction:
           "Convert the Japanese text to its reading in hiragana only, as it would be read aloud in context, but write the particles は, へ and を as they are spelled. Keep the same order. No punctuation, no spaces, no explanations.",
         prompt: text,

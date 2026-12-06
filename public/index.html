@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kuro: a Japanese conversation tutor you speak to</title>
-<meta name="description" content="Talk to Kuro in Japanese at your JLPT level, N5 to N1. It answers in Japanese and explains each mistake in English.">
+<title>ChottoBot: a Japanese conversation tutor you speak to</title>
+<meta name="description" content="Talk to ChottoBot in Japanese at your JLPT level, N5 to N1. It answers in Japanese and explains each mistake in English.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kuro: a Japanese conversation tutor you speak to">
+<meta property="og:title" content="ChottoBot: a Japanese conversation tutor you speak to">
 <meta property="og:description" content="Speak Japanese out loud and get each mistake explained in English, at your JLPT level.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,7 +57,7 @@
 <link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
 <!-- page CSS: inside the visuals only (the hero collage's pieces, the app frame), and one --p-h per card group -->
 <style>
-  /* the hero collage: Kuro's own screens as live HTML pieces */
+  /* the hero collage: ChottoBot's own screens as live HTML pieces */
   .kp { padding: 16px 18px; font-size: 14px; line-height: 1.45; color: var(--ink); }
   .kp :lang(ja), .kp-ja { font-family: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif; }
   .kp__head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
@@ -124,8 +124,8 @@
   @media (min-width: 1280px) { #voices .frame--split { aspect-ratio: auto; height: 640px; } }
   @media (max-width: 639px) { #voices .frame--split { aspect-ratio: auto; height: 280px; } }
   @media (max-width: 639px) { .kp__head > span:not(.kp__name) { display: none; } .kp__levels { gap: 2px; } }
-  /* Kuro's logo mark: the ring with the four dots of 黒 beneath it (masters in brand/logo/) */
-  .mark[data-mark="kuro"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill-rule='evenodd' d='M128 14a78 78 0 1 1 0 156a78 78 0 1 1 0-156zm0 50a28 28 0 1 0 0 56a28 28 0 1 0 0-56z'/%3E%3Ccircle cx='48' cy='206' r='20'/%3E%3Ccircle cx='102' cy='228' r='20'/%3E%3Ccircle cx='154' cy='228' r='20'/%3E%3Ccircle cx='208' cy='206' r='20'/%3E%3C/svg%3E"); }
+  /* ChottoBot's logo mark: the hiragana ち with an eye in its bowl (masters in brand/chottobot/) */
+  .mark[data-mark="chottobot"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cg fill='none' stroke='black' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 82H184'/%3E%3Cpath d='M122 42L104 138'/%3E%3Cpath d='M104 138C136 110 204 108 204 162C204 210 148 222 100 204'/%3E%3C/g%3E%3Ccircle cx='164' cy='160' r='19'/%3E%3C/svg%3E"); }
   .kq-icons { display: flex; gap: 16px; margin-top: var(--s-5); }
   /* reading practice cards */
   #reading .panel { --p-h: 336px; }
@@ -159,7 +159,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="kuro" aria-hidden="true"></span>Kuro</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="chottobot" aria-hidden="true"></span>ChottoBot</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#conversation">Conversation</a></div>
       <div class="nav__item">
@@ -183,7 +183,7 @@
                 <div class="ui ui-notify" data-ui="notify" data-ui-still>
                   <ul class="ui-notify__list" data-notify-list>
                     <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Grammar fix<time>now</time></span><span class="ui-note__body"><span lang="ja">見るました</span> becomes <span lang="ja">見ました</span></span></span></li>
-                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Back to Japanese<time>now</time></span><span class="ui-note__body">Kuro asks what film you saw</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Back to Japanese<time>now</time></span><span class="ui-note__body">ChottoBot asks what film you saw</span></span></li>
                   </ul>
                 </div>
               </div></div></div>
@@ -211,12 +211,12 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="span-3">
         <h1 id="hero-h">A Japanese tutor you talk to aloud</h1>
-        <p class="hero__lead">Speak Japanese and Kuro answers at your JLPT level, N5 to N1. Make a mistake and it explains the fix in English.</p>
+        <p class="hero__lead">Speak Japanese and ChottoBot answers at your JLPT level, N5 to N1. Make a mistake and it explains the fix in English.</p>
       </div>
-      <div class="ly-collage span-6 start-4" role="img" aria-label="Kuro's screens: a reply with furigana over the kanji, a correction card for a past-tense mistake, the JLPT level picker, the listening orb and the three voices">
+      <div class="ly-collage span-6 start-4" role="img" aria-label="ChottoBot's screens: a reply with furigana over the kanji, a correction card for a past-tense mistake, the JLPT level picker, the listening orb and the three voices">
         <div class="ly-collage__set is-on">
           <div class="ly-piece kp" style="left: 4%; top: 6%; width: 58%">
-            <div class="kp__head"><span class="kp__name">KURO // 黒</span><span>N4 · Casual</span></div>
+            <div class="kp__head"><span class="kp__name">ChottoBot // チョットボット</span><span>N4 · Casual</span></div>
             <p class="kp__big" lang="ja">やあ！<ruby>今日<rt>きょう</rt></ruby>はどんなこと<ruby>話<rt>はな</rt></ruby>そうか？</p>
             <p class="kp__en">Hey! What should we talk about today?</p>
           </div>
@@ -228,7 +228,7 @@
             <p class="kp__why kp__hide-sm">見る is a ru-verb: drop る, then add ました.</p>
           </div>
           <div class="ly-piece kp kp__hide-sm" style="left: 60%; top: 26%; width: 36%">
-            <p class="kp__status">Kuro Senpai · speaking</p>
+            <p class="kp__status">Chotto Senpai · speaking</p>
             <div class="kp__wave"><i style="--h:8"></i><i style="--h:16"></i><i style="--h:22"></i><i style="--h:12"></i><i style="--h:26"></i><i style="--h:18"></i><i style="--h:10"></i><i style="--h:20"></i><i style="--h:14"></i><i style="--h:6"></i><i style="--h:12"></i><i style="--h:18"></i></div>
           </div>
           <div class="ly-piece kp" style="left: 4%; top: 60%; width: 38%">
@@ -239,7 +239,7 @@
         </div>
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece kp" style="left: 4%; top: 6%; width: 42%">
-            <div class="kp__orb">黒</div>
+            <div class="kp__orb"><span class="mark" data-mark="chottobot" aria-hidden="true" style="width:30px;height:30px"></span></div>
             <p class="kp__status">Hands-free · listening</p>
             <div class="kp__wave"><i style="--h:6"></i><i style="--h:12"></i><i style="--h:20"></i><i style="--h:14"></i><i style="--h:24"></i><i style="--h:16"></i><i style="--h:9"></i><i style="--h:18"></i><i style="--h:11"></i><i style="--h:6"></i></div>
           </div>
@@ -261,7 +261,7 @@
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece kp" style="left: 4%; top: 6%; width: 50%">
             <p class="kp__label">Voice</p>
-            <div class="kp__row on"><span><b>Kuro Senpai</b><small>Calm and precise</small></span><span lang="ja">クロ先輩</span></div>
+            <div class="kp__row on"><span><b>Chotto Senpai</b><small>Calm and precise</small></span><span lang="ja">チョット先輩</span></div>
             <div class="kp__row"><span><b>Haru Genki</b><small>High energy</small></span><span lang="ja">ハル</span></div>
             <div class="kp__row"><span><b>Mochi Bot</b><small>Playful</small></span><span lang="ja">モチ</span></div>
           </div>
@@ -285,14 +285,14 @@
     <div class="wrap">
       <div class="grid grid--top">
         <h2 id="conversation-h" class="span-5">One conversation, corrected as you go</h2>
-        <p class="span-6 start-7">Pick a topic, answer Kuro out loud, and a mistake gets a correction card before the talk carries on in Japanese. <a class="link" href="#features">See each turn</a></p>
+        <p class="span-6 start-7">Pick a topic, answer ChottoBot out loud, and a mistake gets a correction card before the talk carries on in Japanese. <a class="link" href="#features">See each turn</a></p>
       </div>
-      <div class="ui app fill" role="img" aria-label="The Kuro app: a list of conversation topics beside an open conversation in Japanese with a grammar correction" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="The ChottoBot app: a list of conversation topics beside an open conversation in Japanese with a grammar correction" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win" data-ui="window" data-open="New" data-work="Talking" data-done="Done">
             <div class="ui-win__bar">
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb">Kuro <i>/</i> <b>Topics</b></span>
+              <span class="ui-win__crumb">ChottoBot <i>/</i> <b>Topics</b></span>
               <span class="ui-spacer"></span>
               <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Topic</span></span>
             </div>
@@ -325,7 +325,7 @@
           <div class="ui ui-panel ui-chat" data-ui="chat">
             <div class="ui-head">
               <span class="ui-agent" aria-hidden="true"></span>
-              <div class="ui-title">Kuro Senpai</div>
+              <div class="ui-title">Chotto Senpai</div>
               <span class="ui-chat__online">N4 · Casual</span>
               <span class="ui-spacer"></span>
             </div>
@@ -333,7 +333,7 @@
               <div class="ui-chat__day">Free Talk</div>
               <div class="ui-msg ui-msg--bot">
                 <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
-                <span class="ui-msg__col"><span class="ui-chat__answer" lang="ja">やあ！クロだよ。今日はどんなこと話そうか？</span></span>
+                <span class="ui-msg__col"><span class="ui-chat__answer" lang="ja">やあ！チョットボットだよ。今日はどんなこと話そうか？</span></span>
               </div>
               <div class="ui-msg ui-msg--me" data-chat-q>
                 <span class="ui-msg__text" lang="ja">昨日、友達と映画を見るました。</span>
@@ -373,7 +373,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="features-h">What each turn shows. <span class="muted">Four things Kuro does every time you speak.</span></h2>
+          <h2 id="features-h">What each turn shows. <span class="muted">Four things ChottoBot does every time you speak.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row m-nolift span-6">
@@ -401,13 +401,13 @@
           </article>
           <article class="card card--row m-nolift span-6">
             <h3>Speaks at your level and speed</h3>
-            <p>At N5 Kuro keeps to about 800 words and short sentences. Slow its voice to 0.75x while you learn.</p>
+            <p>At N5 ChottoBot keeps to about 800 words and short sentences. Slow its voice to 0.75x while you learn.</p>
             <div class="panel panel--flush" data-fx="grain-gradient" data-fx-seed="34" data-fx-params='{"drift":0}'>
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:288px;--ax:max(24px, 50% - 144px);--ay:56px;--ay-sm:24px">
                 <div class="ui ui-panel ui-slider" data-ui="slider">
                   <div class="ui-slider__head">
                     <span class="ui-slider__ico" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.1"/><circle cx="8" cy="4" r="1.1"/><circle cx="12" cy="4" r="1.1"/><circle cx="4" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12" cy="8" r="1.1"/><circle cx="4" cy="12" r="1.1"/><circle cx="8" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/></svg></span>
-                    <span class="ui-slider__name"><span class="ui-title">Kuro Senpai</span><span class="ui-meta">Voice settings</span></span>
+                    <span class="ui-slider__name"><span class="ui-title">Chotto Senpai</span><span class="ui-meta">Voice settings</span></span>
                     <span class="ui-spacer"></span>
                     <span class="ui-slider__reset">Reset</span>
                   </div>
@@ -431,7 +431,7 @@
       <div class="grid">
         <article class="card card--row m-nolift span-6">
           <h3>Listens without a button</h3>
-          <p>In hands-free mode Kuro hears when you stop talking, answers, then waits for you again.</p>
+          <p>In hands-free mode ChottoBot hears when you stop talking, answers, then waits for you again.</p>
           <div class="panel panel--flush" data-fx="grain-gradient" data-fx-seed="47" data-fx-params='{"drift":0}'>
             <div class="stage stage--fade-b"><div class="at-rise to-edge fit" style="--fit-max:264px;--ax:max(24px, 50% - 132px);--ay:32px;--ay-sm:16px">
               <div class="ui ui-panel ui-voice" data-ui="voice" data-ui-opts='{"orb":false}'>
@@ -441,7 +441,7 @@
                   <span class="ui-voice__time" data-voice-time>04:12</span>
                 </div>
                 <div class="ui-voice__orb" data-voice-orb></div>
-                <div class="ui-voice__who"><span class="ui-voice__name">Kuro Senpai</span><span class="ui-voice__with">Tokyo Travel</span></div>
+                <div class="ui-voice__who"><span class="ui-voice__name">Chotto Senpai</span><span class="ui-voice__with">Tokyo Travel</span></div>
                 <div class="ui-voice__cap" data-voice-cap lang="ja">まず渋谷と浅草、どっち行きたい？</div>
                 <div class="ui-voice__bar">
                   <span class="ui-voice__btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></span>
@@ -481,7 +481,7 @@
   <section class="section statement" id="statement" data-moment="word-highlight" aria-label="How a turn goes">
     <div class="wrap">
       <p class="t-label">How a turn goes</p>
-      <p class="mo-wh__text">Kuro answers in Japanese, explains your mistake in English in one or two sentences, then goes straight back to Japanese, so <strong>the conversation</strong> never stops for a grammar lesson.</p>
+      <p class="mo-wh__text">ChottoBot answers in Japanese, explains your mistake in English in one or two sentences, then goes straight back to Japanese, so <strong>the conversation</strong> never stops for a grammar lesson.</p>
     </div>
   </section>
 
@@ -494,7 +494,7 @@
       <div class="grid">
         <article class="card card--row m-nolift span-6">
           <h3>Scores you reading aloud</h3>
-          <p>Kuro listens in Japanese and marks each word clear, nearly or missed. Tap a missed word for its reading.</p>
+          <p>ChottoBot listens in Japanese and marks each word clear, nearly or missed. Tap a missed word for its reading.</p>
           <div class="panel panel--flush">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:48px;--ay-sm:20px">
               <div class="ui ui-panel kr">
@@ -511,7 +511,7 @@
         </article>
         <article class="card card--row m-nolift span-6">
           <h3>Asks what the passage said</h3>
-          <p>Questions on the main idea, a detail and a nuance, then short answers in Japanese that Kuro marks out of ten.</p>
+          <p>Questions on the main idea, a detail and a nuance, then short answers in Japanese that ChottoBot marks out of ten.</p>
           <div class="panel panel--flush">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:48px;--ay-sm:20px">
               <div class="ui ui-panel kr">
@@ -533,8 +533,8 @@
     <div class="wrap">
       <div class="grid">
         <div class="span-5">
-          <h2 id="voices-h">Kuro's voices and speech engines</h2>
-          <p class="t-lead" style="margin-top: var(--s-5)">Kuro Senpai is calm, Haru Genki upbeat, Mochi Bot playful. They speak through VOICEVOX on your computer, else Gemini or ElevenLabs, else your browser.</p>
+          <h2 id="voices-h">ChottoBot's voices and speech engines</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)">Chotto Senpai is calm, Haru Genki upbeat, Mochi Bot playful. They speak through VOICEVOX on your computer, else Gemini or ElevenLabs, else your browser.</p>
           <ul class="stack-2" style="margin-top: var(--s-5); padding: 0; list-style: none">
             <li>Speed from 0.75x to 1.25x</li>
             <li>Replay any line slowly</li>
@@ -587,10 +587,10 @@
           <p class="kq-icons"><img class="ic ic-32" data-icon="google-chrome" src="assets/icons/google-chrome.svg" width="32" height="32" loading="lazy" alt="Chrome"><img class="ic ic-32" data-icon="microsoft-edge" src="assets/icons/microsoft-edge.svg" width="32" height="32" loading="lazy" alt="Edge"><img class="ic ic-32" data-icon="gemini" src="assets/icons/gemini.svg" width="32" height="32" loading="lazy" alt="Gemini"></p>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Does Kuro need an API key?</h3><p>For real replies, yes: a Gemini key in .env.local. Without one, a demo with set replies runs.</p></div>
-          <div class="faq__item"><h3>Which browser runs Kuro?</h3><p>Chrome or Edge, for their speech recognition. Audio mode works in other browsers.</p></div>
-          <div class="faq__item"><h3>What Japanese do I need first?</h3><p>Kana and a few hundred words. At N5 Kuro keeps to about 800 words.</p></div>
-          <div class="faq__item"><h3>Can Kuro check my pronunciation?</h3><p>In Audio mode Gemini hears your recording and checks pitch accent too.</p></div>
+          <div class="faq__item"><h3>Does ChottoBot need an API key?</h3><p>For real replies, yes: a Gemini key in .env.local. Without one, a demo with set replies runs.</p></div>
+          <div class="faq__item"><h3>Which browser runs ChottoBot?</h3><p>Chrome or Edge, for their speech recognition. Audio mode works in other browsers.</p></div>
+          <div class="faq__item"><h3>What Japanese do I need first?</h3><p>Kana and a few hundred words. At N5 ChottoBot keeps to about 800 words.</p></div>
+          <div class="faq__item"><h3>Can ChottoBot check my pronunciation?</h3><p>In Audio mode Gemini hears your recording and checks pitch accent too.</p></div>
           <div class="faq__item"><h3>Can I pick my own conversation topic?</h3><p>Yes. Type one in the sidebar, such as a dentist visit.</p></div>
         </div>
       </div>
@@ -602,7 +602,7 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Talk to Kuro in Japanese today</h2>
+        <h2 id="close-h">Talk to ChottoBot in Japanese today</h2>
         <p class="t-small muted">Runs in Chrome or Edge. The demo works without an API key.</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="/app">Start a conversation<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
@@ -610,7 +610,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="kuro" aria-hidden="true"></span>Kuro</a>
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="chottobot" aria-hidden="true"></span>ChottoBot</a>
           <p class="footer__lede">A Japanese tutor you speak to.</p>
         </div>
         <div class="span-2 footer__col"><h3>Conversation</h3><ul><li><a href="#conversation">Topics</a></li></ul></div>
@@ -619,7 +619,7 @@
         <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Setup</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Kuro</span>
+        <span>&copy; 2026 ChottoBot</span>
         <div class="socials"></div>
         <span class="credits">Product names and logos are trademarks of their owners</span>
       </div>

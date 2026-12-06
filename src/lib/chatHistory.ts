@@ -1,7 +1,7 @@
 import type { JlptLevel, SpeechRegister, TutorMessage } from "./types";
 
 /**
- * Saved conversations, kept in this browser's localStorage (Kuro has no accounts or database).
+ * Saved conversations, kept in this browser's localStorage (ChottoBot has no accounts or database).
  * Every read and write is wrapped so a private window or blocked storage just means "no history".
  */
 export interface SavedChat {
@@ -18,7 +18,7 @@ export interface SavedChat {
   messages: TutorMessage[];
 }
 
-const STORAGE_KEY = "kuro.chats.v1";
+const STORAGE_KEY = "chottobot.chats.v1";
 const MAX_CHATS = 60;
 
 export function newChatId(): string {
