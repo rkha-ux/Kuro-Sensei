@@ -3,6 +3,13 @@
 import { useEffect, useRef } from "react";
 import type { TutorMood } from "@/lib/types";
 
+// Same geometry as KuroMark (small-size cut), as one path for the canvas
+const KURO_MARK_D =
+  "M128 14a78 78 0 1 1 0 156a78 78 0 1 1 0-156zm0 50a28 28 0 1 0 0 56a28 28 0 1 0 0-56z" +
+  "M68 206a20 20 0 1 1-40 0a20 20 0 1 1 40 0zM122 228a20 20 0 1 1-40 0a20 20 0 1 1 40 0z" +
+  "M174 228a20 20 0 1 1-40 0a20 20 0 1 1 40 0zM228 206a20 20 0 1 1-40 0a20 20 0 1 1 40 0z";
+const KURO_MARK: Path2D | null = typeof Path2D === "undefined" ? null : new Path2D(KURO_MARK_D);
+
 export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
 interface JarvisOrbProps {
@@ -164,12 +171,14 @@ export function JarvisOrb({
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // 6. Kanji core mark "黒"
-      ctx.fillStyle = "#f2f2f2";
-      ctx.font = `600 ${Math.round(size * 0.115)}px "Noto Sans JP", sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("黒", cx, cy + 1);
+      // 6. Kuro's mark at the core: the ring with the four dots of 黒 beneath it (small-size cut, 256-unit box)
+      const markPx = size * 0.2;
+      ctx.save();
+      ctx.translate(cx - markPx / 2, cy - markPx / 2 + markPx * 0.02);
+      ctx.scale(markPx / 256, markPx / 256);
+      ctx.fillStyle = "#a08672";
+      if (KURO_MARK) ctx.fill(KURO_MARK, "evenodd");
+      ctx.restore();
 
       animId = requestAnimationFrame(draw);
     };

@@ -94,6 +94,22 @@ const tutorResponseSchema: Schema = {
       type: Type.STRING,
       enum: ["neutral", "happy", "encouraging", "thinking", "playful"],
     },
+    slangNotes: {
+      type: Type.ARRAY,
+      description:
+        "One entry per slang, young people's or net word in the user's message or your reply; empty if none.",
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          term: { type: Type.STRING },
+          reading: { type: Type.STRING },
+          meaningEn: { type: Type.STRING },
+          standard: { type: Type.STRING },
+          tone: { type: Type.STRING, enum: ["casual", "net", "rude"] },
+        },
+        required: ["term", "meaningEn", "standard", "tone"],
+      },
+    },
     suggestedReplies: {
       type: Type.ARRAY,
       items: {
@@ -313,6 +329,11 @@ export async function POST(req: NextRequest) {
     if (!parsed.japaneseSegments?.length && parsed.plainJapanese) {
       parsed.japaneseSegments = [{ text: parsed.plainJapanese }];
     }
+    // Keep slang notes short and well-formed; the model sometimes repeats a word
+    const seen = new Set<string>();
+    parsed.slangNotes = (parsed.slangNotes ?? [])
+      .filter((n) => n?.term?.trim() && n.meaningEn?.trim() && !seen.has(n.term) && seen.add(n.term))
+      .slice(0, 3);
     if (!parsed.hasCorrection) {
       parsed.correction = undefined;
       parsed.spokenFeedbackEn = "";

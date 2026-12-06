@@ -1,0 +1,31 @@
+{
+  "brand": "Kuro",
+  "tagline": "A Japanese tutor you talk to aloud",
+  "brief": "Logo for Kuro (クロ), a Japanese conversation and reading tutor. It should carry the 黒 (kuro, black) kanji, keep the ring the app already uses, and feel friendly and calm for learners.",
+  "adjectives": ["friendly", "calm", "Japanese", "attentive"],
+  "criteria": "Draws on 黒, keeps the ring's equity, reads at 16 px, works in one colour on the dark app ground.",
+  "industry": "education",
+  "nav": ["Talk", "Read", "Questions"],
+  "brand_color": "#111111",
+  "greyscale": false,
+  "designer": "Kuro",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Listening ring",
+      "symbol": "final/kuro-symbol.svg",
+      "lockup": "final/kuro-horizontal-onlight.svg",
+      "lockup_on_dark": "final/kuro-horizontal.svg",
+      "symbol_on_tile": "final/kuro-symbol.svg",
+      "tile_color": "#111111",
+      "idea": "Kuro's ring with the four dots of 黒 (灬) curved beneath it, like a mouth or a voice.",
+      "rationale": [
+        "Keeps the ring learners already know from the app",
+        "The four dots come from 黒 and read as a voice or a smile",
+        "One bronze colour on the app's #111 ground; one-colour versions for print"
+      ]
+    }
+  ],
+  "recommendation": "Listening ring: the approved direction.",
+  "next_steps": ["Swap the app's favicon and KuroMark for the new symbol", "Use the horizontal lockup in the landing page header"]
+}

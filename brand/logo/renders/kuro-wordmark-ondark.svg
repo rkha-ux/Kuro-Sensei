@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 40 400 160"><title>Kuro</title><rect x="-50" y="-50" width="900" height="600" fill="#111"/><g fill="#f2f2f2"><path d="M0 56h26v132H0zM26 140l44-44h36l-80 80zM60 112l44 76H72l-22-38z"/></g>
+<g fill="none" stroke="#f2f2f2" stroke-width="26">
+<path d="M127 96v52a33 33 0 0 0 66 0V96M193 96v92"/>
+<path d="M236 188V96M236 140a40 40 0 0 1 44-40"/>
+<circle cx="341" cy="142" r="33"/></g></svg>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, MessageSquarePlus, PanelLeft, Pencil, Search, Trash2, X } from "lucide-react";
+import { BookOpenText, Check, MessageSquarePlus, PanelLeft, Pencil, Search, Trash2, X } from "lucide-react";
 import { TOPIC_SCENARIOS } from "@/lib/presets";
 import {
   formatChatTime,
@@ -119,6 +119,13 @@ export function HistoryPanel({
             <MessageSquarePlus className="h-4 w-4" strokeWidth={1.5} />
             New chat
           </button>
+          <a
+            href="/app/read"
+            className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink lg:hidden"
+          >
+            <BookOpenText className="h-4 w-4" strokeWidth={1.5} />
+            Reading practice
+          </a>
           {chats.length > 5 && (
             <label className="relative block">
               <span className="sr-only">Search chats</span>

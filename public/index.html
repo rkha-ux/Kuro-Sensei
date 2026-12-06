@@ -10,7 +10,10 @@
 <meta property="og:description" content="Speak Japanese out loud and get each mistake explained in English, at your JLPT level.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#111111">
 <!-- <link rel="canonical" href="https://[the client's domain]/"> : the domain is still to come -->
 <meta name="site-kind" content="software">
@@ -121,7 +124,28 @@
   @media (min-width: 1280px) { #voices .frame--split { aspect-ratio: auto; height: 640px; } }
   @media (max-width: 639px) { #voices .frame--split { aspect-ratio: auto; height: 280px; } }
   @media (max-width: 639px) { .kp__head > span:not(.kp__name) { display: none; } .kp__levels { gap: 2px; } }
+  /* Kuro's logo mark: the ring with the four dots of 黒 beneath it (masters in brand/logo/) */
+  .mark[data-mark="kuro"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill-rule='evenodd' d='M128 14a78 78 0 1 1 0 156a78 78 0 1 1 0-156zm0 50a28 28 0 1 0 0 56a28 28 0 1 0 0-56z'/%3E%3Ccircle cx='48' cy='206' r='20'/%3E%3Ccircle cx='102' cy='228' r='20'/%3E%3Ccircle cx='154' cy='228' r='20'/%3E%3Ccircle cx='208' cy='206' r='20'/%3E%3C/svg%3E"); }
   .kq-icons { display: flex; gap: 16px; margin-top: var(--s-5); }
+  /* reading practice cards */
+  #reading .panel { --p-h: 336px; }
+  #reading .grid--top { margin-bottom: var(--s-7); }
+  @media (min-width: 1024px) and (max-width: 1279px) { #reading .panel { --p-h: 260px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #reading .panel { --p-h: 420px; } }
+  @media (max-width: 639px) { #reading .panel { --p-h: 220px; } #reading .stage { --fade-h: 40px; } }
+  .kr { width: 360px; }
+  .kr__text { font-size: 18px; line-height: 2.2; }
+  .kr__text rt { font-size: 10px; color: var(--accent); }
+  .kr__miss { background: color-mix(in oklab, #e5566f 22%, transparent); color: #f08a9c; border-radius: 4px; padding: 0 2px; }
+  .kr__near { text-decoration: underline; text-decoration-color: #e5a93b; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .kr__score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; }
+  .kr__score b { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kr__meter { height: 5px; border-radius: 3px; background: color-mix(in oklab, var(--ink) 10%, transparent); margin-top: 8px; overflow: hidden; }
+  .kr__meter i { display: block; height: 100%; width: 86%; background: var(--accent); border-radius: 3px; }
+  .kr__opts { display: grid; gap: 6px; margin-top: 10px; }
+  .kr__opts span { border-radius: 10px; padding: 7px 10px; font-size: 14px; background: color-mix(in oklab, var(--ink) 5%, transparent); color: var(--muted); }
+  .kr__opts span.on { color: var(--ink); box-shadow: inset 0 0 0 1px #3fc07a; }
+  @media (max-width: 639px) { .kr { width: 300px; } .kr__text { font-size: 16px; } }
   @media (max-width: 639px) { #features .panel { --p-h: 116px; } #features .ui-chat__day { display: none; } #features .stage { --fade-h: 40px; } }
 </style>
 </head>
@@ -135,7 +159,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Kuro</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="kuro" aria-hidden="true"></span>Kuro</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#conversation">Conversation</a></div>
       <div class="nav__item">
@@ -169,6 +193,7 @@
           </div>
         </div>
       </div>
+      <div class="nav__item"><a class="nav__link" href="#reading">Reading</a></div>
       <div class="nav__item"><a class="nav__link" href="#voices">Voices</a></div>
       <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
     </nav>
@@ -460,6 +485,50 @@
     </div>
   </section>
 
+  <section class="section" id="reading" aria-labelledby="reading-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="reading-h" class="span-5">Reading practice at your JLPT level</h2>
+        <p class="span-6 start-7">Pick N5 to N1 and a topic: daily life, news, work emails in keigo or a short story. Read the passage aloud, then answer three questions and one or two in your own words. <a class="link" href="/app/read">Open reading practice</a></p>
+      </div>
+      <div class="grid">
+        <article class="card card--row m-nolift span-6">
+          <h3>Scores you reading aloud</h3>
+          <p>Kuro listens in Japanese and marks each word clear, nearly or missed. Tap a missed word for its reading.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:48px;--ay-sm:20px">
+              <div class="ui ui-panel kr">
+                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Read aloud</div><span class="ui-chat__online">N5</span><span class="ui-spacer"></span></div>
+                <div class="kp">
+                  <p class="kr__text" lang="ja"><ruby>公園<rt>こうえん</rt></ruby>は<ruby>家<rt>いえ</rt></ruby>から<span class="kr__near"><ruby>歩<rt>ある</rt></ruby>いて</span><span class="kr__miss"><ruby>十分<rt>じゅっぷん</rt></ruby></span>です。</p>
+                  <div class="kp__wave" aria-hidden="true"><i style="--h:6"></i><i style="--h:12"></i><i style="--h:20"></i><i style="--h:14"></i><i style="--h:24"></i><i style="--h:10"></i><i style="--h:18"></i><i style="--h:8"></i><i style="--h:22"></i><i style="--h:12"></i><i style="--h:6"></i><i style="--h:16"></i><i style="--h:9"></i><i style="--h:4"></i></div>
+                  <div class="kr__score"><span class="kp__label">Pronunciation</span><b>86%</b></div>
+                  <div class="kr__meter"><i></i></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row m-nolift span-6">
+          <h3>Asks what the passage said</h3>
+          <p>Questions on the main idea, a detail and a nuance, then short answers in Japanese that Kuro marks out of ten.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:48px;--ay-sm:20px">
+              <div class="ui ui-panel kr">
+                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Quiz</div><span class="ui-chat__online">2 of 3</span><span class="ui-spacer"></span></div>
+                <div class="kp">
+                  <p class="kp__label">Detail</p>
+                  <p class="kp-ja" lang="ja">公園まで歩いて何分ですか。</p>
+                  <div class="kr__opts" lang="ja"><span>五分</span><span class="on">十分</span><span>十五分</span><span>二十分</span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section ground-inverse" id="voices" aria-labelledby="voices-h">
     <div class="wrap">
       <div class="grid">
@@ -541,11 +610,11 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Kuro</a>
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="kuro" aria-hidden="true"></span>Kuro</a>
           <p class="footer__lede">A Japanese tutor you speak to.</p>
         </div>
         <div class="span-2 footer__col"><h3>Conversation</h3><ul><li><a href="#conversation">Topics</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Corrections</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Corrections</a></li><li><a href="#reading">Reading practice</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Voices</h3><ul><li><a href="#voices">Voice engines</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Setup</a></li></ul></div>
       </div>

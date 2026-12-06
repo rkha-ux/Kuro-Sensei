@@ -26,7 +26,14 @@ export const metadata: Metadata = {
   title: "KURO · Japanese conversation tutor",
   description:
     "Practice spoken Japanese at your JLPT level. Kuro talks back, shows furigana, and explains your grammar and pronunciation mistakes in English.",
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({

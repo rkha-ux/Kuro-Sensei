@@ -30,6 +30,7 @@ import { FuriganaText } from "./FuriganaText";
 import { CorrectionCard } from "./CorrectionCard";
 import { ControlSidebar, SettingsButton } from "./ControlSidebar";
 import { KuroMark } from "./KuroMark";
+import { AppNav } from "./AppNav";
 import { HistoryButton, HistoryPanel } from "./HistoryPanel";
 import {
   hasUserTurn,
@@ -261,6 +262,7 @@ export function KuroApp() {
           correction: data.hasCorrection ? data.correction : undefined,
           mood: data.mood || "neutral",
           suggestedReplies: data.suggestedReplies || [],
+          slangNotes: data.slangNotes?.length ? data.slangNotes : undefined,
           isDemo: data.isDemo,
         };
 
@@ -540,6 +542,9 @@ export function KuroApp() {
               <KuroMark />
               <span className="hidden text-[15px] font-semibold tracking-[-0.01em] text-ink sm:inline">Kuro</span>
             </a>
+            <span className="ml-1.5 hidden md:inline-flex">
+              <AppNav current="talk" />
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -861,6 +866,39 @@ export function KuroApp() {
 
                   {settings.showRomaji && msg.romaji && (
                     <p className="mt-1.5 tabular-nums text-[13px] text-faint">{msg.romaji}</p>
+                  )}
+
+                  {msg.slangNotes && msg.slangNotes.length > 0 && (
+                    <ul className="mt-3 flex flex-col gap-1.5" aria-label="Slang in this turn">
+                      {msg.slangNotes.map((n) => (
+                        <li
+                          key={n.term}
+                          className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl bg-raised px-3 py-2 text-[13px]"
+                        >
+                          <span className="font-jp text-[15px] font-medium text-ink" lang="ja">
+                            {n.term}
+                          </span>
+                          {n.reading && (
+                            <span className="font-jp text-accent" lang="ja">
+                              {n.reading}
+                            </span>
+                          )}
+                          <span
+                            className={`rounded-full px-1.5 text-[12px] ${
+                              n.tone === "rude" ? "bg-negative-bg text-negative" : "bg-control/60 text-muted"
+                            }`}
+                          >
+                            {n.tone === "net" ? "net slang" : n.tone === "rude" ? "strong" : "slang"}
+                          </span>
+                          <span className="text-muted">{n.meaningEn}</span>
+                          {n.standard && (
+                            <span className="text-faint">
+                              Standard: <span className="font-jp text-muted" lang="ja">{n.standard}</span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   )}
 
                   {showEn && msg.englishTranslation && (

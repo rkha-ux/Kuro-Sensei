@@ -37,6 +37,16 @@ export interface CorrectionData {
   errorType: "pronunciation" | "grammar" | "phrasing" | "translation";
 }
 
+/** A young people's / net-slang word in a turn, explained so the learner isn't left guessing */
+export interface SlangNote {
+  term: string;
+  reading?: string;
+  meaningEn: string;
+  /** The neutral Japanese a textbook would use */
+  standard: string;
+  tone: "casual" | "net" | "rude";
+}
+
 export interface SuggestedReply {
   segments: FuriganaSegment[];
   plain: string;
@@ -56,6 +66,7 @@ export interface TutorMessage {
   correction?: CorrectionData;
   mood?: TutorMood;
   suggestedReplies?: SuggestedReply[];
+  slangNotes?: SlangNote[];
   inputAudioUsed?: boolean;
   isDemo?: boolean;
 }
@@ -129,6 +140,7 @@ export interface TutorApiResponse {
   spokenFeedbackEn?: string;
   mood: TutorMood;
   suggestedReplies: SuggestedReply[];
+  slangNotes?: SlangNote[];
   transcribedUserSpeech?: string;
   isDemo?: boolean;
 }
